@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>速查 · B1 ROOT 字段</title><style>
+*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:800px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+</style>
+<header>B1 / ROOT　字段速查<a href="../lessons/0001-step-to-event.html">返回第一课</a></header>
+<main><h1>这行数据属于谁？</h1>
+<p><strong>一个进程、一个文件、一个 run。</strong>本例在每个 run 开始时打开 <code>b1_run&lt;ID&gt;.root</code>，里面有两棵树。独立作业的 run 编号可以相同，合并时应加上单独的作业标识。</p>
+<h2>events · 每个事例一行</h2><pre>0  run_id      int  run 编号
+1  event_id    int  run 内的事件编号
+2  n_steps     int  Shape2 内所有步数，包含零沉积步
+3  edep_MeV    dbl  Shape2 内各条径迹的逐步沉积之和</pre>
+<h2>steps · 每个计分步一行</h2><pre>0  run_id       int  ┐连接到 events 的键
+1  event_id     int  ┘
+2  track_id     int  此事例内的径迹编号
+3  parent_id    int  母径迹编号；初级粒子为 0
+4  step_no      int  本条径迹的当前步号，不是局部行号
+5  pdg          int  粒子编码；γ 为 22，电子为 11
+6  pre_ke_MeV   dbl  步前动能
+7  post_ke_MeV  dbl  步后动能
+8  edep_MeV     dbl  本步在材料内的局部能量沉积</pre>
+<p>表号和列号各自从 0 数起。在本例里，<code>FillNtupleDColumn(1, 8, e / MeV)</code> 是往 steps 的能量沉积列填值；<code>AddNtupleRow(1)</code> 才提交本步。</p>
+<h2>三项检查</h2><ol><li>每个 <code>(run_id,event_id)</code> 恰有一行 events；零步事例不能丢。</li><li>同一事例内，<code>(track_id,step_no)</code> 不得重复。母径迹可能未进入 Shape2，因此未必在表中。</li><li>先按事件数步、累加 <code>edep_MeV</code>，再与 events 比较。无匹配步时计数和总和均补 0。两张表同时选错体积时，这个检验也可能通过。</li></ol>
+<p>一个步是输运的一段，不自动等于一个探测器 hit，也不直接等于一次电子学读出。</p></main>
+<footer><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/check.py">校验器</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Tracking</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager</a><details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
+Version 1.0, 28 June 2006
+
+Copyright (c) Copyright Holders of the Geant4 Collaboration, 1994-2006.
+See http://cern.ch/geant4/license for details on the copyright holders.  All
+rights not expressly granted under this license are reserved.
+
+This software includes voluntary contributions made to Geant4.
+See http://cern.ch/geant4 for more information on Geant4.
+
+Installation, use, reproduction, display, modification and redistribution of
+this software, with or without modification, in source and binary forms, are
+permitted on a non-exclusive basis. Any exercise of rights by you under this
+license is subject to the following conditions:
+
+1. Redistributions of this software,  in whole or in part,  with  or without
+   modification, must reproduce the above copyright notice and these license
+   conditions  in  this  software,  the  user  documentation  and  any other
+   materials provided with the redistributed software.
+
+2. The user documentation,if any,included with a redistribution,must include
+   the following notice:&quot;This product includes software developed by Members
+   of the Geant4 Collaboration ( http://cern.ch/geant4 ).&quot;
+   If that  is  where  third-party  acknowledgments  normally  appear,  this
+   acknowledgment  must  be  reproduced  in  the  modified  version  of this
+   software itself.
+
+3. The names &quot;Geant4&quot; and &quot;The Geant4 toolkit&quot; may not be used to endorse or
+   promote software,or products derived therefrom, except with prior written
+   permission  by  license@geant4.org.  If this software is redistributed in
+   modified form,  the name  and  reference of  the modified version must be
+   clearly distinguishable from that of this software.
+
+4. You are under no obligation to provide anyone with  any  modifications of
+   this software that you may develop,including but not limited to bug fixes,
+   patches,  upgrades  or  other enhancements or derivatives of the features,
+   functionality or performance of this software. However, if you publish or
+   distribute your modifications without  contemporaneously  requiring users
+   to enter into a separate written license agreement,  then  you are deemed
+   to have granted all  Members  and all  Copyright Holders  of  the  Geant4
+   Collaboration  a license to your  modifications,  including modifications
+   protected by any patent owned by you,under the conditions of this license.
+
+5. You may not include  this  software in  whole or in part in any patent or
+   patent  application  in  respect  of  any  modification  of this software
+   developed by you.
+
+
+6. DISCLAIMER
+
+ THIS SOFTWARE IS PROVIDED BY THE MEMBERS AND COPYRIGHT HOLDERS OF THE GEANT4
+ COLLABORATION AND CONTRIBUTORS &quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ INCLUDING,  BUT NOT LIMITED TO,  IMPLIED WARRANTIES OF  MERCHANTABILITY,  OF
+ SATISFACTORY QUALITY,  AND FITNESS  FOR  A  PARTICULAR PURPOSE  OR  USE  ARE
+ DISCLAIMED. THE MEMBERS OF THE GEANT4 COLLABORATION AND CONTRIBUTORS MAKE NO
+ REPRESENTATION THAT THE SOFTWARE AND MODIFICATIONS THEREOF,WILL NOT INFRINGE
+ ANY PATENT, COPYRIGHT, TRADE SECRET OR OTHER PROPRIETARY RIGHT.
+
+7. LIMITATION OF LIABILITY
+
+ THE  MEMBERS  AND  COPYRIGHT   HOLDERS  OF  THE   GEANT4  COLLABORATION  AND
+ CONTRIBUTORS SHALL HAVE NO LIABILITY FOR DIRECT,INDIRECT,SPECIAL, INCIDENTAL,
+ CONSEQUENTIAL,  EXEMPLARY,  OR PUNITIVE DAMAGES  OF  ANY CHARACTER INCLUDING,
+ WITHOUT LIMITATION, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, LOSS OF USE,
+ DATA OR PROFITS,  OR BUSINESS INTERRUPTION, HOWEVER CAUSED AND ON ANY THEORY
+ OF CONTRACT,  WARRANTY, TORT  (INCLUDING NEGLIGENCE),  PRODUCT LIABILITY  OR
+ OTHERWISE,  ARISING IN  ANY WAY  OUT OF THE USE  OF  THIS SOFTWARE,  EVEN IF
+ ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+8. This license  shall terminate with immediate effect and without notice if
+   you  fail  to  comply with any  of  the terms of this license,  or if you
+   institute litigation against any Member or Copyright Holder of the Geant4
+   Collaboration with regard to this software.</pre></details></footer></html>

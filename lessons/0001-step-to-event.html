@@ -1,0 +1,164 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课 · 光子少掉的能量去了哪里？</title>
+<style>
+*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:800px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+</style>
+<header><span>B1 / 01　记录模拟信息</span><a href="#write">跳到写入代码 ↓</a></header>
+<main><h1>光子少掉的能量去了哪里？</h1>
+<p>在事例 14 的第一条记录里，γ 从 6 MeV 降到 4.149615 MeV，材料却没有在这一步得到能量。往下找：哪条径迹接过了这笔能量？</p>
+<p class="note">下面取自一次真实的 B1 模拟。只记录起点在计分体 Shape2 内的步，包含次级粒子，也包含零沉积的步。每个事例只发射一个 γ。</p>
+<section aria-label="逐步对账">
+<div class="band"><label>选择事例　<select id="event"><option value="14">Event 14</option><option value="124">Event 124</option><option value="0">Event 0</option><option value="3">Event 3</option></select></label><small id="count"></small></div>
+<nav aria-label="选择求和规则"><button data-mode="all" aria-pressed="true">累加沉积</button><button data-mode="loss" aria-pressed="false">累加动能差</button><button data-mode="primary" aria-pressed="false">只看初级粒子</button></nav>
+<p class="note">单位 MeV。径迹编号后的点号标记该径迹的步号；步号从出生起算，不因进入 Shape2 而重置。</p>
+<div class="wrap"><table><thead><tr><th>径迹.步</th><th>步前 K</th><th>步后 K</th><th id="loss">K前−K后</th><th id="dep">沉积</th></tr></thead><tbody id="records"></tbody></table></div>
+<div class="result" id="result" aria-live="polite"><output id="sum"></output><span class="num" id="truth"></span></div>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<p id="why" aria-live="polite"></p>
+<small>色条按当前求和中各步的占比绘制。棕色是 γ 的动能减少量，绿色对应电子。每次切换都按未舍入的数据重算。</small>
+</section>
+<p><strong>再比较 Event 0 和 3。</strong>两个事例的总沉积都是零。若只留下 <code>edep &gt; 0</code> 的步，你还能分清“没有经过”和“经过但未沉积”吗？</p>
+<h2 id="write">一行 ROOT 记录代表什么？</h2>
+<p>这次模拟的 1,000 个事例中，447 个没有计分步，389 个有步但总沉积为零，164 个有正沉积。逐步表有 1,963 行，逐事例表必须有 1,000 行。先决定一行代表什么，再决定在哪儿提交它。</p>
+<ol><li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L69-L96">RunAction 构造函数</a>定义两张表。<code>events</code> 的表号是 0，<code>steps</code> 是 1。<code>FinishNtuple()</code> 结束列定义，不会写入事例。</li>
+<li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L54-L58">BeginOfEventAction</a> 把 <code>fEdep</code> 和 <code>fNSteps</code> 清零。它们属于事例，不属于某条径迹。</li>
+<li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L69-L95">UserSteppingAction</a> 选体积，取本步沉积，更新事例累加器，再把本步写入 <code>steps</code>。以下省略了其他列与错误检查。</li></ol>
+<pre>const auto e = step-&gt;GetTotalEnergyDeposit();
+fEventAction-&gt;AddEdep(e);
+out-&gt;FillNtupleDColumn(B1Analysis::Steps, 8, e / MeV);
+out-&gt;AddNtupleRow(B1Analysis::Steps);</pre>
+<p><code>Fill</code> 的三个参数依次是表号、列号、数值。下面填的是<strong>另一张表</strong>，而且只有在 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L62-L76">EndOfEventAction</a> 才提交。一次也没进入 Shape2 的事例同样走这里。</p>
+<pre>out-&gt;FillNtupleIColumn(B1Analysis::Events, 2, fNSteps);
+out-&gt;FillNtupleDColumn(B1Analysis::Events, 3, fEdep / MeV);
+out-&gt;AddNtupleRow(B1Analysis::Events);</pre>
+<p><code>EndOfRunAction</code> 再统一 <code>Write()</code> 和 <code>CloseFile()</code>。读回时，按 <code>(run_id, event_id)</code> 求和，与事件表逐行核对，不能按行号配对。</p>
+<h2>试着加一列</h2><p>想记录“每个事例有多少步真正沉积了能量”。让 <code>n_positive</code> 只在 <code>edep &gt; 0</code> 时加一，不删任何 Step。切换上方事例再试一次。</p>
+<form id="test"><label for="answer" id="prompt"></label><input type="number" id="answer" min="0" step="1" inputmode="numeric" required><button type="submit">核对</button></form>
+<p id="feedback" role="status"></p>
+<details><summary>自己改 C++：需要动哪几处？</summary><ol><li>在 <code>B1EventAction.hh</code> 声明一个整数成员，在每个事例开始清零。</li><li>在 <code>AddEdep</code> 内按本步沉积判断。不要给整个 <code>UserSteppingAction</code> 加提前返回，否则会改变原表的含义。</li><li>在 <code>events</code> 的 <code>FinishNtuple()</code> 前追加一个整数列；事件结束时，在提交行之前填第 4 列（从 0 数起）。</li><li>用逐步表按事件重数正沉积行；没有匹配行时补 0。检验所有事例，别只验 14。</li></ol></details>
+<p class="note">有疑问就把事例号和你算出的值发给我，我们沿着每条径迹查。</p></main>
+<footer><div class="band"><a href="../reference/recording.html">记录字段速查</a><a href="https://github.com/Nihilism-tag/geant4-b1#readme">源码与复现命令</a></div>
+<p>数据：Geant4 10.6.3，串行 QBBC，<code>macros/record.mac</code>，Run 0。页面只嵌入这批数据中的四个事例。另一个环境的同号事例可能不同。</p>
+<p>原始资料：<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Tracking · 能量变化与局部沉积</a>　<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager · Ntuples</a>　<a href="https://raw.githubusercontent.com/Geant4/geant4/v10.6.3/examples/basic/B1/src/B1SteppingAction.cc">原版 B1 计分</a>。在线手册可能比示例版本新。</p>
+<details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
+Version 1.0, 28 June 2006
+
+Copyright (c) Copyright Holders of the Geant4 Collaboration, 1994-2006.
+See http://cern.ch/geant4/license for details on the copyright holders.  All
+rights not expressly granted under this license are reserved.
+
+This software includes voluntary contributions made to Geant4.
+See http://cern.ch/geant4 for more information on Geant4.
+
+Installation, use, reproduction, display, modification and redistribution of
+this software, with or without modification, in source and binary forms, are
+permitted on a non-exclusive basis. Any exercise of rights by you under this
+license is subject to the following conditions:
+
+1. Redistributions of this software,  in whole or in part,  with  or without
+   modification, must reproduce the above copyright notice and these license
+   conditions  in  this  software,  the  user  documentation  and  any other
+   materials provided with the redistributed software.
+
+2. The user documentation,if any,included with a redistribution,must include
+   the following notice:&quot;This product includes software developed by Members
+   of the Geant4 Collaboration ( http://cern.ch/geant4 ).&quot;
+   If that  is  where  third-party  acknowledgments  normally  appear,  this
+   acknowledgment  must  be  reproduced  in  the  modified  version  of this
+   software itself.
+
+3. The names &quot;Geant4&quot; and &quot;The Geant4 toolkit&quot; may not be used to endorse or
+   promote software,or products derived therefrom, except with prior written
+   permission  by  license@geant4.org.  If this software is redistributed in
+   modified form,  the name  and  reference of  the modified version must be
+   clearly distinguishable from that of this software.
+
+4. You are under no obligation to provide anyone with  any  modifications of
+   this software that you may develop,including but not limited to bug fixes,
+   patches,  upgrades  or  other enhancements or derivatives of the features,
+   functionality or performance of this software. However, if you publish or
+   distribute your modifications without  contemporaneously  requiring users
+   to enter into a separate written license agreement,  then  you are deemed
+   to have granted all  Members  and all  Copyright Holders  of  the  Geant4
+   Collaboration  a license to your  modifications,  including modifications
+   protected by any patent owned by you,under the conditions of this license.
+
+5. You may not include  this  software in  whole or in part in any patent or
+   patent  application  in  respect  of  any  modification  of this software
+   developed by you.
+
+
+6. DISCLAIMER
+
+ THIS SOFTWARE IS PROVIDED BY THE MEMBERS AND COPYRIGHT HOLDERS OF THE GEANT4
+ COLLABORATION AND CONTRIBUTORS &quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ INCLUDING,  BUT NOT LIMITED TO,  IMPLIED WARRANTIES OF  MERCHANTABILITY,  OF
+ SATISFACTORY QUALITY,  AND FITNESS  FOR  A  PARTICULAR PURPOSE  OR  USE  ARE
+ DISCLAIMED. THE MEMBERS OF THE GEANT4 COLLABORATION AND CONTRIBUTORS MAKE NO
+ REPRESENTATION THAT THE SOFTWARE AND MODIFICATIONS THEREOF,WILL NOT INFRINGE
+ ANY PATENT, COPYRIGHT, TRADE SECRET OR OTHER PROPRIETARY RIGHT.
+
+7. LIMITATION OF LIABILITY
+
+ THE  MEMBERS  AND  COPYRIGHT   HOLDERS  OF  THE   GEANT4  COLLABORATION  AND
+ CONTRIBUTORS SHALL HAVE NO LIABILITY FOR DIRECT,INDIRECT,SPECIAL, INCIDENTAL,
+ CONSEQUENTIAL,  EXEMPLARY,  OR PUNITIVE DAMAGES  OF  ANY CHARACTER INCLUDING,
+ WITHOUT LIMITATION, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, LOSS OF USE,
+ DATA OR PROFITS,  OR BUSINESS INTERRUPTION, HOWEVER CAUSED AND ON ANY THEORY
+ OF CONTRACT,  WARRANTY, TORT  (INCLUDING NEGLIGENCE),  PRODUCT LIABILITY  OR
+ OTHERWISE,  ARISING IN  ANY WAY  OUT OF THE USE  OF  THIS SOFTWARE,  EVEN IF
+ ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+8. This license  shall terminate with immediate effect and without notice if
+   you  fail  to  comply with any  of  the terms of this license,  or if you
+   institute litigation against any Member or Copyright Holder of the Geant4
+   Collaboration with regard to this software.</pre></details></footer>
+<script>
+const events = [{"id":14,"edep":1.8503851451780928,"n":6,"rows":[[1,0,2,22,6.0,4.149614854821907,0.0],[1,0,3,22,4.149614854821907,4.149614854821907,0.0],[2,1,1,11,1.8503851451780928,1.0099652424733765,0.8404199027047163],[2,1,2,11,1.0099652424733765,0.5327889382203417,0.47717630425303487],[2,1,3,11,0.5327889382203417,0.1281506869581167,0.40463825126222497],[2,1,4,11,0.1281506869581167,0.0,0.1281506869581167]]},{"id":0,"edep":0.0,"n":0,"rows":[]},{"id":3,"edep":0.0,"n":1,"rows":[[1,0,2,22,6.0,6.0,0.0]]},{"id":124,"edep":1.1428572775901313,"n":3,"rows":[[1,0,2,22,6.0,0.44767348080920966,0.0],[1,0,3,22,0.44767348080920966,0.44767348080920966,0.0],[2,1,1,11,5.552326519190791,4.409469241600659,1.1428572775901313]]}];
+const $ = id => document.getElementById(id);
+const current = () => events.find(x => x.id === Number($('event').value));
+const fmt = n => n.toFixed(6);
+let mode = 'all';
+const notes = {
+  14: {all:'γ 是 Track 1。Track 2 的 parent_id 为 1，初始动能正是 1.850385 MeV。四笔非零沉积都来自这个次级电子。试试“累加动能差”。',loss:'多算了 1.850385 MeV。先算了一次 γ 转给电子的能量，又算了一次电子在材料中释放的能量。',primary:'只保留 parent_id = 0 的初级 γ，就漏掉了电子的四笔沉积。这里划掉的行不参与求和。'},
+  124: {all:'γ 转出了 5.552327 MeV，电子在最后一条计分记录末仍有 4.409469 MeV 动能。Shape2 内只记了 1.142857 MeV。',loss:'求和甚至大于 6 MeV 的入射能量。电子获得的能量不能先记成局部沉积；它在这张表的最后一步结束时仍有动能。',primary:'γ 的局部沉积仍然为零。这次电子只贡献了一个计分步。'},
+  0: {all:'没有一步以 Shape2 为所在体积。steps 无行，但 events 有一行，步数和沉积能量都填零。'},
+  3: {all:'γ 在计分体中走了一步，步前、步后动能相同，局部沉积为零。它与 Event 0 的差别藏在 n_steps 里。'}
+};
+function render(){
+  const e=current(), isLoss=mode==='loss';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  $('count').textContent=`Run 0 · ${e.n} 个计分步`;
+  $('loss').classList.toggle('active',isLoss); $('dep').classList.toggle('active',!isLoss);
+  $('records').replaceChildren(); $('strip').replaceChildren(); let total=0;
+  e.rows.forEach(([t,parent,n,pdg,k0,k1,d])=>{
+    const tr=$('records').insertRow(), skip=mode==='primary' && parent!==0;
+    if(skip) tr.className='dim';
+    const diff=k0-k1;
+    [`${pdg===22?'γ':'e⁻'} ${t}.${n}`,fmt(k0),fmt(k1),fmt(diff),fmt(d)].forEach((v,i)=>{
+      const cell=tr.insertCell(); cell.textContent=v;
+      if(i===(isLoss?3:4))cell.className='active';
+      if(i===0 && pdg===22)cell.className='particle';
+    });
+    if(skip)return;
+    const value=isLoss?diff:d; total+=value;
+    if(value>0){const part=document.createElement('i');part.style.flex=String(value)+' 1 0%';if(pdg===22)part.className='loss';$('strip').append(part);}
+  });
+  if(!e.n){const cell=$('records').insertRow().insertCell();cell.colSpan=5;cell.textContent='steps 表中没有这个事例的行。';}
+  const ok=Math.abs(total-e.edep)<1e-12;
+  $('sum').textContent=`${ok?'一致':'不符'} · Σ ${fmt(total)}`;
+  $('truth').textContent=`events: ${fmt(e.edep)} MeV`;
+  $('result').classList.toggle('bad',!ok);
+  $('why').textContent=notes[e.id][mode]||notes[e.id].all;
+  $('prompt').textContent=`Event ${e.id} 的 n_positive =`;
+  $('answer').value=''; $('feedback').textContent='';
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render();});
+$('event').onchange=()=>{mode='all';render();};
+$('test').onsubmit=ev=>{
+  ev.preventDefault();const e=current();const expected=e.rows.filter(r=>r[6]>0).length;
+  const correct=$('answer').valueAsNumber===expected;
+  $('feedback').className=correct?'':'bad';
+  $('feedback').textContent=correct?`对。全部 ${e.n} 步中，只有 ${expected} 步的局部沉积大于零。`:'再看最右列。按步计数，不按粒子计数；零沉积不加一。';
+};
+render();
+</script></html>

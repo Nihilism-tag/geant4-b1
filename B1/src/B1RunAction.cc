@@ -28,6 +28,9 @@
 /// \brief Implementation of the B1RunAction class
 
 #include "B1RunAction.hh"
+#include "B1Analysis.hh"
+#include "G4Version.hh"
+#include <string>
 #include "B1PrimaryGeneratorAction.hh"
 #include "B1DetectorConstruction.hh"
 // #include "B1Run.hh"
@@ -62,18 +65,52 @@ B1RunAction::B1RunAction()
   // Register accumulable to the accumulable manager
   G4AccumulableManager* accumulableManager = G4AccumulableManager::Instance();
   accumulableManager->RegisterAccumulable(fEdep);
-  accumulableManager->RegisterAccumulable(fEdep2); 
+  accumulableManager->RegisterAccumulable(fEdep2);
+
+  // B1 recording lab: book once per thread; the column order is the fill order.
+  auto* out = B1Analysis::Manager::Instance();
+#ifdef G4MULTITHREADED
+  out->SetNtupleMerging(true);
+  out->SetNtupleRowWise(false, true);  // Preserve rows when merging columns.
+#endif
+  B1Analysis::Check(out->CreateNtuple("events", "One row per event") == B1Analysis::Events,
+                    "Cannot create events ntuple");
+  out->CreateNtupleIColumn("run_id");
+  out->CreateNtupleIColumn("event_id");
+  out->CreateNtupleIColumn("n_steps");
+  out->CreateNtupleDColumn("edep_MeV");
+  out->FinishNtuple();
+
+  B1Analysis::Check(out->CreateNtuple("steps", "All steps in the scoring volume") == B1Analysis::Steps,
+                    "Cannot create steps ntuple");
+  out->CreateNtupleIColumn("run_id");
+  out->CreateNtupleIColumn("event_id");
+  out->CreateNtupleIColumn("track_id");
+  out->CreateNtupleIColumn("parent_id");
+  out->CreateNtupleIColumn("step_no");
+  out->CreateNtupleIColumn("pdg");
+  out->CreateNtupleDColumn("pre_ke_MeV");
+  out->CreateNtupleDColumn("post_ke_MeV");
+  out->CreateNtupleDColumn("edep_MeV");
+  out->FinishNtuple();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 B1RunAction::~B1RunAction()
-{}
+{
+#if G4VERSION_NUMBER < 1100
+  delete B1Analysis::Manager::Instance();
+#endif
+}
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-void B1RunAction::BeginOfRunAction(const G4Run*)
-{ 
+void B1RunAction::BeginOfRunAction(const G4Run* run)
+{
+  const G4String name = "b1_run" + std::to_string(run->GetRunID()) + ".root";
+  B1Analysis::Check(B1Analysis::Manager::Instance()->OpenFile(name), "OpenFile failed");
+
   // inform the runManager to save random number seed
   G4RunManager::GetRunManager()->SetRandomNumberStore(false);
 
@@ -87,6 +124,11 @@ void B1RunAction::BeginOfRunAction(const G4Run*)
 
 void B1RunAction::EndOfRunAction(const G4Run* run)
 {
+  // Also close on workers that happened to process no events.
+  auto* out = B1Analysis::Manager::Instance();
+  B1Analysis::Check(out->Write(), "Write failed");
+  B1Analysis::Check(out->CloseFile(), "CloseFile failed");
+
   G4int nofEvents = run->GetNumberOfEvent();
   if (nofEvents == 0) return;
 

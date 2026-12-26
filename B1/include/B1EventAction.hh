@@ -47,11 +47,12 @@ class B1EventAction : public G4UserEventAction
     virtual void BeginOfEventAction(const G4Event* event);
     virtual void EndOfEventAction(const G4Event* event);
 
-    void AddEdep(G4double edep) { fEdep += edep; }
+    void AddEdep(G4double edep) { fEdep += edep; ++fNSteps; }
 
   private:
     B1RunAction* fRunAction;
     G4double     fEdep;
+    G4int        fNSteps = 0;
 };
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

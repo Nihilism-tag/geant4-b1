@@ -31,6 +31,11 @@
 #include "B1EventAction.hh"
 #include "B1DetectorConstruction.hh"
 
+#include "B1Analysis.hh"
+#include "G4Run.hh"
+#include "G4Track.hh"
+#include "G4ParticleDefinition.hh"
+#include "G4SystemOfUnits.hh"
 #include "G4Step.hh"
 #include "G4Event.hh"
 #include "G4RunManager.hh"
@@ -70,7 +75,24 @@ void B1SteppingAction::UserSteppingAction(const G4Step* step)
 
   // collect energy deposited in this step
   G4double edepStep = step->GetTotalEnergyDeposit();
-  fEventAction->AddEdep(edepStep);  
+  fEventAction->AddEdep(edepStep);
+
+  // Record this step, not the running event total. Keep zero deposits too.
+  auto* out = B1Analysis::Manager::Instance();
+  const auto id = B1Analysis::Steps;
+  const auto* rm = G4RunManager::GetRunManager();
+  const auto* track = step->GetTrack();
+  B1Analysis::Check(
+    out->FillNtupleIColumn(id, 0, rm->GetCurrentRun()->GetRunID()) &&
+    out->FillNtupleIColumn(id, 1, rm->GetCurrentEvent()->GetEventID()) &&
+    out->FillNtupleIColumn(id, 2, track->GetTrackID()) &&
+    out->FillNtupleIColumn(id, 3, track->GetParentID()) &&
+    out->FillNtupleIColumn(id, 4, track->GetCurrentStepNumber()) &&
+    out->FillNtupleIColumn(id, 5, track->GetDefinition()->GetPDGEncoding()) &&
+    out->FillNtupleDColumn(id, 6, step->GetPreStepPoint()->GetKineticEnergy() / MeV) &&
+    out->FillNtupleDColumn(id, 7, step->GetPostStepPoint()->GetKineticEnergy() / MeV) &&
+    out->FillNtupleDColumn(id, 8, edepStep / MeV) &&
+    out->AddNtupleRow(id), "Cannot record step");
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

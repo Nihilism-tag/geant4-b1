@@ -30,6 +30,9 @@
 #include "B1EventAction.hh"
 #include "B1RunAction.hh"
 
+#include "B1Analysis.hh"
+#include "G4Run.hh"
+#include "G4SystemOfUnits.hh"
 #include "G4Event.hh"
 #include "G4RunManager.hh"
 
@@ -51,12 +54,24 @@ B1EventAction::~B1EventAction()
 void B1EventAction::BeginOfEventAction(const G4Event*)
 {    
   fEdep = 0.;
+  fNSteps = 0;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-void B1EventAction::EndOfEventAction(const G4Event*)
-{   
+void B1EventAction::EndOfEventAction(const G4Event* event)
+{
+  // Keep the denominator: even a no-step event has exactly one row.
+  auto* out = B1Analysis::Manager::Instance();
+  const auto id = B1Analysis::Events;
+  const auto run = G4RunManager::GetRunManager()->GetCurrentRun()->GetRunID();
+  B1Analysis::Check(
+    out->FillNtupleIColumn(id, 0, run) &&
+    out->FillNtupleIColumn(id, 1, event->GetEventID()) &&
+    out->FillNtupleIColumn(id, 2, fNSteps) &&
+    out->FillNtupleDColumn(id, 3, fEdep / MeV) &&
+    out->AddNtupleRow(id), "Cannot record event");
+
   // accumulate statistics in run action
   fRunAction->AddEdep(fEdep);
 }

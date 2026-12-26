@@ -1,0 +1,8 @@
+# Test that a new run starts a new file and resets event IDs.
+/run/initialize
+/random/setSeeds 12345 67890
+/gun/particle gamma
+/gun/energy 6 MeV
+/run/beamOn 100
+/gun/particle geantino
+/run/beamOn 40

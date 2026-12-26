@@ -1,0 +1,8 @@
+/build*/
+/out*/
+/.local/
+*.root
+*.log
+*.rndm
+__pycache__/
+.DS_Store

@@ -1,0 +1,10 @@
+# One primary gamma per event. Use a fresh output directory for each job.
+/control/verbose 1
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+/run/initialize
+/random/setSeeds 12345 67890
+/gun/particle gamma
+/gun/energy 6 MeV
+/run/beamOn 1000
