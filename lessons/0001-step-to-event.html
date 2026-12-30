@@ -1,43 +1,51 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课 · 光子丢了 1.85 MeV，edep 却是 0</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课 · Step、Pre/Post 状态与 ROOT 记录</title>
 <style>
-*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:800px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:880px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}td.proc{text-align:left;font-size:.86em;font-weight:400;color:var(--ink);line-height:1.3}td.proc small{display:block;font-size:.82em;color:var(--muted)}td.depcol{font-weight:bold;color:var(--teal)}td:last-child{font-weight:400;color:var(--ink)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
 </style>
-<header><span>B1 / 01 · 从 Step 到 Event</span><a href="#write">直接看代码 ↓</a></header>
+<header><span>B1 / 01 · Step · Pre/Post · ROOT</span><a href="#arch">架构与代码 ↓</a></header>
 <main><h1>光子丢了 1.85 MeV，edep 却是 0</h1>
-<p>看 Event 14 的第一行：入射 γ 在 Shape2 里走完这步，动能从 6 MeV 掉到 4.149615 MeV，<code>edep</code> 一栏却是 0。少掉的 1.850385 MeV 给了紧接着产生的次级电子（Track 2），由它后面四步真正沉在材料里。</p>
-<p class="note">数据来自一次真实的 B1 串行模拟，每个 Event 打一个 6 MeV γ。凡是 <code>PreStepPoint</code> 落在 Shape2 内的 Step 都会写进 <code>steps</code>，次级粒子和 <code>edep = 0</code> 的步都留着。</p>
-<section aria-label="Step 与 Event 对账">
-<div class="band"><label>切换事例　<select id="event"><option value="14">Event 14</option><option value="124">Event 124</option><option value="0">Event 0</option><option value="3">Event 3</option></select></label><small id="count"></small></div>
-<nav aria-label="求和方式"><button data-mode="all" aria-pressed="true">按 edep 求和</button><button data-mode="loss" aria-pressed="false">按 ΔKE 求和</button><button data-mode="primary" aria-pressed="false">只算初级粒子</button></nav>
-<p class="note">能量单位 MeV。第一列是「粒子 TrackID.StepNo」，StepNo 自 Track 产生起按 1 递增，进 Shape2 不会归零。</p>
-<div class="wrap"><table><thead><tr><th>Track.Step</th><th>Pre-KE</th><th>Post-KE</th><th id="loss">ΔKE</th><th id="dep">edep</th></tr></thead><tbody id="records"></tbody></table></div>
+<p>看 Event 14 的第一行：入射 γ 从前表面（<code>z = 40.00 mm</code>）进 Shape2，飞到 <code>71.63 mm</code> 发生康普顿散射（<code>compt</code>），动能掉了 1.850385 MeV，<code>edep</code> 一栏却是 0。这笔能量转给了同时产生在 <code>71.63 mm</code> 的次级电子（Track 2，<code>creator = compt</code>），后面四步 <code>eIoni</code> 才真正把它沉在材料里。</p>
+<p class="note">数据截自本仓库的 B1 串行模拟（1,000 个 6 MeV γ，Shape2 沿 z 占 40–100 mm）。凡是 <code>PreStepPoint</code> 落在 Shape2 内的 Step 都会写进 ROOT，次级粒子和 <code>edep = 0</code> 的步都留着。</p>
+<section aria-label="Step 对账与常见误操作">
+<div class="band"><label>切换事例　<select id="event"><option value="14">Event 14（康普顿全吸收）</option><option value="124">Event 124（电子穿出 + Transportation 坑）</option><option value="3">Event 3（穿过未作用）</option><option value="0">Event 0（未进入 Shape2）</option></select></label><small id="count"></small></div>
+<nav aria-label="求和规则"><button data-mode="all" aria-pressed="true">按 edep 求和</button><button data-mode="loss" aria-pressed="false">按 ΔKE 求和</button><button data-mode="primary" aria-pressed="false">只算初级粒子</button><button data-mode="notrans" aria-pressed="false">跳过 Transportation</button></nav>
+<p class="note">能量单位 MeV，位置单位 mm。第一列是「粒子 TrackID.StepNo（产生过程）」，StepNo 自 Track 产生起递增，进 Shape2 不会归零。</p>
+<div class="wrap"><table><thead><tr><th>Track.Step</th><th>z 前→后</th><th>K 前→后</th><th id="loss">ΔKE</th><th id="dep">edep</th><th style="text-align:left">过程 / Pre→Post</th></tr></thead><tbody id="records"></tbody></table></div>
 <div class="result" id="result" aria-live="polite"><output id="sum"></output><span class="num" id="truth"></span></div>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <p id="why" aria-live="polite"></p>
-<small>色条按当前求和里各步的占比切分，棕色是 γ，绿色是电子，切换规则时按原始双精度重算。</small>
+<small>色条按当前求和中各步的占比切分，棕色是 γ，绿色是电子，每次切换按原始双精度重算。</small>
 </section>
-<p>切去看看 Event 0 和 Event 3。两个事例总沉积都是 0，但前者压根没碰着 Shape2，后者是 γ 穿过去了却没发生作用。在 <code>SteppingAction</code> 里顺手加一句 <code>if (edep == 0.) return;</code> 能省磁盘，代价是把这两类事例混在一起，后面算几何接受度或画入射位置，数据就已经缺了。</p>
-<h2 id="write">两张 TTree 怎么分工，代码插在哪里</h2>
-<p>这批 1,000 个 6 MeV γ 跑下来，447 个没进过 Shape2，389 个穿过去了但沉积为 0，剩下 164 个有正沉积。落到 ROOT 里，<code>steps</code> 一共 1,963 行，<code>events</code> 严格是 1,000 行。写输出前得先定好粒度：一张表的一行对应哪个层级，决定了 <code>AddNtupleRow()</code> 必须放进哪个回调。</p>
-<ol><li>在 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L69-L96">B1RunAction 构造函数</a> 里用 <code>G4RootAnalysisManager</code> 定义两张 Ntuple（0 号 <code>events</code>，1 号 <code>steps</code>）。<code>FinishNtuple()</code> 只收尾列定义，不会写数据；打开文件在 <code>BeginOfRunAction</code>，写出和关闭在 <code>EndOfRunAction</code>。</li>
-<li>每个 Event 开始时，<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L54-L58">BeginOfEventAction</a> 把 <code>fEdep</code> 和 <code>fNSteps</code> 清零，免得上一事例的能量串到下一事例。</li>
-<li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L69-L95">UserSteppingAction</a> 按 <code>PreStepPoint</code> 所在逻辑体判断是不是 Shape2。在里面的话，取出本步的 <code>GetTotalEnergyDeposit()</code>，累加到当前 Event，再立刻写进 <code>steps</code>（下面省去了其他列和错误检查）：</li></ol>
-<pre>const auto e = step-&gt;GetTotalEnergyDeposit();
-fEventAction-&gt;AddEdep(e);
-out-&gt;FillNtupleDColumn(B1Analysis::Steps, 8, e / MeV);
-out-&gt;AddNtupleRow(B1Analysis::Steps);</pre>
-<p><code>FillNtuple*Column</code> 依次传表号、列号和数值，列号按建表顺序从 0 数起。等这个 Event 的所有 Track 走完，Geant4 调到 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L62-L76">EndOfEventAction</a>，再把攒好的 <code>fNSteps</code> 和 <code>fEdep</code> 填进 <code>events</code> 并提交。哪怕全程一步没进 Shape2，同样走这里记下一行 0：</p>
-<pre>out-&gt;FillNtupleIColumn(B1Analysis::Events, 2, fNSteps);
-out-&gt;FillNtupleDColumn(B1Analysis::Events, 3, fEdep / MeV);
-out-&gt;AddNtupleRow(B1Analysis::Events);</pre>
-<p>读回核对时，两张表必须靠 <code>(run_id, event_id)</code> 关联，把 <code>steps</code> 按事例聚合后再去跟 <code>events</code> 比对，不能按行号对齐。</p>
-<h2>试着往 events 里加一列</h2><p>现在往 <code>events</code> 多加一列 <code>n_positive</code>，只数 Shape2 里 <code>edep &gt; 0</code> 的 Step，同时保留 <code>steps</code> 原有的零沉积行。按上面选中的事例填一个数试试，再切几个事例核对。</p>
-<form id="test"><label for="answer" id="prompt"></label><input type="number" id="answer" min="0" step="1" inputmode="numeric" required><button type="submit">核对</button></form>
-<p id="feedback" role="status"></p>
-<details><summary>改成 C++ 要动哪几处</summary><ol><li>在 <code>B1EventAction.hh</code> 声明整型成员（如 <code>G4int fNPositive = 0;</code>），在 <code>BeginOfEventAction</code> 里和 <code>fEdep</code>、<code>fNSteps</code> 一起清零。</li><li>在 <code>AddEdep</code> 里补一句 <code>if (edep &gt; 0.) ++fNPositive;</code>。别在 <code>UserSteppingAction</code> 开头提前 return，否则会把 <code>steps</code> 里的零沉积行也滤掉。</li><li>在 <code>B1RunAction.cc</code> 定义 <code>events</code> 的 <code>FinishNtuple()</code> 前追加 <code>n_positive</code>，并在 <code>EndOfEventAction</code> 提交行前填第 4 列（从 0 起算）。</li><li>跑完用 <code>steps</code> 按 <code>(run_id, event_id)</code> 重数 <code>edep_MeV &gt; 0</code> 的行数（无匹配步的事例补 0），拿全部 1,000 个 Event 逐个核对，别只看 Event 14。</li></ol></details>
-<p class="note">改代码或回读 ROOT 时遇到对不上的事例，把事件号和读出来的 Step 列表贴回对话里一起查。</p></main>
-<footer><div class="band"><a href="../reference/recording.html">ROOT 字段速查</a><a href="https://github.com/Nihilism-tag/geant4-b1#readme">仓库说明与运行命令</a></div>
-<p>页面里的 4 个事例截自 Geant4 10.6.3（串行、QBBC）运行 <code>macros/record.mac</code> 的 Run 0。换个版本或编译环境，同号事例的结果未必相同。</p>
+<p>除了 Event 14 的重复记账，更值得切过去看的是 <strong>Event 124</strong>。次级电子在 <code>z = 96.15 mm</code> 产生，跑完最后 3.85 mm 直接从后表面（<code>100.00 mm</code>）穿出 Shape2，所以 <code>PostStepPoint</code> 报出的限步过程是 <code>Transportation</code>（<code>GeomBnd</code>），但它沿途连续电离还是留了 1.142857 MeV。点一下「跳过 Transportation」就能看到，过滤掉 <code>Transportation</code> 会把薄层穿越步的能量沉积直接砍光，写硅条探测器记录时这个坑极常见。</p>
+<p>再对照 Event 0 和 Event 3，两者总沉积都是 0，但前者压根没碰着 Shape2，后者是 γ 从 40 mm 穿到 100 mm 没发生作用。在 <code>SteppingAction</code> 开头顺手写 <code>if (edep == 0.) return;</code> 会把这两类混在一起，几何接受度和粒子入射/出射点分布立刻全丢。</p>
+<h2 id="arch">先看大图：Geant4 三种记录路子与两种 TTree 形态</h2>
+<p>把记录代码塞进 <code>UserSteppingAction</code> 只是 B1 的入门写法，全几何每一步都会进同一个回调，探测器一多就会变成大段 <code>if-else</code>。实际实验代码（包括 DarkSHINE DSimu）主要按下面三种方式分工：</p>
+<ol><li><code>SteppingAction</code>（本仓库当前阶段）：直接筛逻辑体写数据，代码最少，用来摸清 <code>G4Step</code> / <code>PreStepPoint</code> / <code>PostStepPoint</code> 和 ROOT I/O 最顺手。</li>
+<li><code>SensitiveDetector + Hit + HitsCollection</code>（生产主力）：把 <code>G4VSensitiveDetector</code> 挂到敏感逻辑体上，步进阶段只管封装 <code>G4VHit</code>，Event 结束时在 <code>EventAction</code> 里从 <code>G4HCofThisEvent</code> 统一落盘，几何与读出完全解耦。</li>
+<li><code>MultiFunctionalDetector / PrimitiveScorer</code>：Geant4 自带的网格和剂量计分器，适合快速出剂量、通量统计，不适合保留逐径迹微观信息。</li></ol>
+<p>落到 ROOT 结构上，本例同时写了两种常见形态方便对照。<code>events</code> 是 HEP 分析最常用的<strong>单树 + <code>std::vector</code> 分支</strong>，1 entry 对应 1 个 Event，<code>events.GetEntry(14)</code> 一次就能拿到该事例全部 <code>step_pre_x/y/z</code>、<code>step_pre_t</code> 和 <code>step_edep</code>，不用扫描全表 join。<code>steps</code> 则是平铺表，顺带补上 <code>G4RootAnalysisManager</code> 没法写成 <code>vector&lt;string&gt;</code> 的过程名 <code>process</code> 和 <code>creator</code>，并用 <code>check.py</code> 对两棵树逐元素互验。</p>
+<h2>代码改在哪些位置，以及列号防错</h2>
+<ol><li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/include/B1Analysis.hh#L13-L70">B1Analysis.hh</a> 把表号、列号全部定义成 <code>enum</code>（<code>EventCol</code>、<code>StepCol</code>），并放了绑定到 <code>events</code> 的 <code>EventStepVectors</code> 缓冲区。在 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L72-L111">B1RunAction 构造函数</a> 里建表时，每一列都用 <code>B1Analysis::Check</code> 核对返回索引是否等于 enum，以后插列漏改一边会直接报错，不会静默写错位数据。</li>
+<li>每个 Event 开始时，<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L55-L60">BeginOfEventAction</a> 把 <code>fEdep</code>、<code>fNSteps</code> 和所有 <code>std::vector</code> 缓冲区一并清空。<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L75-L122">UserSteppingAction</a> 确认 <code>PreStepPoint</code> 在 Shape2 内后，取出 <code>Pre</code>/<code>Post</code> 坐标、时间、状态码、过程名和产生过程，先调 <code>RecordStep()</code> 塞进事件缓冲区，再写一行 <code>steps</code>：</li></ol>
+<pre>const auto* pre  = step-&gt;GetPreStepPoint();
+const auto* post = step-&gt;GetPostStepPoint();
+const auto* proc = post-&gt;GetProcessDefinedStep();
+fEventAction-&gt;RecordStep(trackId, parentId, pdg, prePosMm, preTimeNs, edepStep);
+out-&gt;FillNtupleDColumn(id, B1Analysis::kStEdepMeV, edepStep / MeV);
+out-&gt;FillNtupleSColumn(id, B1Analysis::kStProcess, proc ? proc-&gt;GetProcessName() : "none");
+out-&gt;AddNtupleRow(id);</pre>
+<p>等当前 Event 的所有 Track 走完，<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L82-L95">EndOfEventAction</a> 填好 4 个标量列并调用 <code>AddNtupleRow(B1Analysis::Events)</code>，绑定的 8 个 <code>std::vector</code> 分支会自动跟着落盘。哪怕这个 Event 一步没进 Shape2，同样会写下一行 0 和空 vector。</p>
+<h2>动手实操（增量编译 + PyROOT 实读）</h2>
+<p>不用对着网页猜数字，直接跑脚本看真数据。<code>scripts/run-docker.sh</code> 把编译目录缓存在本地 <code>build-docker/</code>，改完 C++ 重编只要一两秒：</p>
+<pre>./scripts/run-docker.sh --explore --show 14
+./scripts/run-docker.sh --explore --show 124</pre>
+<p>跑完可以在 1,000 个事例的汇总里直接看到几个关键数字：几何接受度 55.3%，全样本总沉积 422.45 MeV，把所有步的 <code>Pre-KE - Post-KE</code> 粗暴加起来则是 881.51 MeV（高估 2.09 倍）。</p>
+<ol><li>在 <code>B1Analysis.hh</code> 的 <code>StepCol</code> 末尾加一列 <code>kStNonIonMeV</code>，记录 <code>step-&gt;GetNonIonizingEnergyDeposit() / MeV</code>（区分电离沉积与晶格非电离损伤），在 <code>B1RunAction.cc</code> 和 <code>B1SteppingAction.cc</code> 接上，跑增量编译确认 <code>check.py</code> 通过，顺便试试故意把列序写错看断言会不会立刻拦住。</li>
+<li>写一段 PyROOT 脚本读 <code>out/b1_run0.root</code>，用 <code>pre_status == 1</code>（<code>fGeomBoundary</code>，进入 Shape2）和 <code>post_status == 1</code>（穿出 Shape2）分别统计进出的电子和光子数，并打印 Event 124 电子穿出后表面时的 <code>(post_x_mm, post_y_mm, post_z_mm)</code>。</li>
+<li>当前只录 Shape2 内的步，一旦次级粒子在 Shape2 外面诞生，<code>parent_id</code> 指向的母粒子就不在表里。下一步接入 <code>G4UserTrackingAction</code> + <code>G4VUserTrackInformation</code> 做祖先 ID 透传，再把 <code>SteppingAction</code> 重构成 <code>SensitiveDetector</code> + <code>Hit</code>。</li></ol>
+<p class="note">改代码或读 ROOT 时遇到对不上的现象，把输出和事例号丢回对话里，顺着步进记录查。</p></main>
+<footer><div class="band"><a href="../reference/recording.html">字段与 Pre/Post 速查</a><a href="https://github.com/Nihilism-tag/geant4-b1#readme">仓库说明与路线</a></div>
+<p>页面里的 4 个事例截自 Geant4 10.6.3（串行、QBBC）运行 <code>macros/record.mac</code> 的 Run 0。换版本或编译环境，同号事例结果未必一致。</p>
 <p>参考资料：<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Geant4 Tracking 文档</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager 文档</a> · <a href="https://raw.githubusercontent.com/Geant4/geant4/v10.6.3/examples/basic/B1/src/B1SteppingAction.cc">原版 B1SteppingAction.cc</a>（在线手册通常偏新，接口签名以本机头文件为准）。</p>
 <details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
 Version 1.0, 28 June 2006
@@ -113,16 +121,32 @@ license is subject to the following conditions:
    institute litigation against any Member or Copyright Holder of the Geant4
    Collaboration with regard to this software.</pre></details></footer>
 <script>
-const events = [{"id":14,"edep":1.8503851451780928,"n":6,"rows":[[1,0,2,22,6.0,4.149614854821907,0.0],[1,0,3,22,4.149614854821907,4.149614854821907,0.0],[2,1,1,11,1.8503851451780928,1.0099652424733765,0.8404199027047163],[2,1,2,11,1.0099652424733765,0.5327889382203417,0.47717630425303487],[2,1,3,11,0.5327889382203417,0.1281506869581167,0.40463825126222497],[2,1,4,11,0.1281506869581167,0.0,0.1281506869581167]]},{"id":0,"edep":0.0,"n":0,"rows":[]},{"id":3,"edep":0.0,"n":1,"rows":[[1,0,2,22,6.0,6.0,0.0]]},{"id":124,"edep":1.1428572775901313,"n":3,"rows":[[1,0,2,22,6.0,0.44767348080920966,0.0],[1,0,3,22,0.44767348080920966,0.44767348080920966,0.0],[2,1,1,11,5.552326519190791,4.409469241600659,1.1428572775901313]]}];
+const events = [{"id":14,"edep":1.8503851451780928,"n":6,"rows":[[1,0,2,22,40.0,71.63,0.634,6.0,4.149614854821907,0.0,1,4,"compt","primary"],[1,0,3,22,71.63,100.0,0.739,4.149614854821907,4.149614854821907,0.0,4,1,"Transportation","primary"],[2,1,1,11,71.63,73.41,0.739,1.8503851451780928,1.0099652424733765,0.8404199027047163,7,3,"eIoni","compt"],[2,1,2,11,73.41,74.2,0.746,1.0099652424733765,0.5327889382203417,0.47717630425303487,3,3,"eIoni","compt"],[2,1,3,11,74.2,74.33,0.75,0.5327889382203417,0.1281506869581167,0.40463825126222497,3,3,"eIoni","compt"],[2,1,4,11,74.33,74.38,0.753,0.1281506869581167,0.0,0.1281506869581167,3,3,"eIoni","compt"]]},{"id":124,"edep":1.1428572775901313,"n":3,"rows":[[1,0,2,22,40.0,96.15,0.634,6.0,0.44767348080920966,0.0,1,4,"compt","primary"],[1,0,3,22,96.15,89.76,0.821,0.44767348080920966,0.44767348080920966,0.0,4,1,"Transportation","primary"],[2,1,1,11,96.15,100.0,0.821,5.552326519190791,4.409469241600659,1.1428572775901313,7,1,"Transportation","compt"]]},{"id":0,"edep":0.0,"n":0,"rows":[]},{"id":3,"edep":0.0,"n":1,"rows":[[1,0,2,22,40.0,100.0,0.634,6.0,6.0,0.0,1,1,"Transportation","primary"]]}];
+const STATUS = {0:'World',1:'GeomBnd',2:'AtRest',3:'AlongStep',4:'PostStep',5:'UserLim',6:'ExclProc',7:'Undef'};
 const $ = id => document.getElementById(id);
 const current = () => events.find(x => x.id === Number($('event').value));
 const fmt = n => n.toFixed(6);
 let mode = 'all';
 const notes = {
-  14: {all:'Track 1 是入射 γ，它在这一步丢掉的 1.850385 MeV 全部转给了次级电子 Track 2（parent_id = 1），真正把能量沉在材料里的是电子后面的四步。点一下「按 ΔKE 求和」，就能看到重复记账长什么样。',loss:'算出了 3.700770 MeV，刚好翻倍。γ 交给电子的 1.850385 MeV 被记了一遍，电子电离沉积的 1.850385 MeV 又被记了一遍。',primary:'划掉的都是次级粒子。只统计 parent_id = 0 的初级 γ，整件事例的沉积直接掉成 0。'},
-  124: {all:'这里 γ 一下转出 5.552327 MeV，次级电子在 Shape2 里只留了 1.142857 MeV，走完这步时还带着 4.409469 MeV 动能，剩下的能量没沉在这块体积里。',loss:'加出来 6.695184 MeV，比入射光子的 6 MeV 还多。既重复算了 γ 转给电子的能量，又把电子带走的动能错算成了沉积。',primary:'初级 γ 的 edep 依旧是 0，留在这里的 1.142857 MeV 全靠次级电子这一步。'},
-  0: {all:'全程没有一步落在 Shape2 内，steps 里查不到它。events 照样记了一行 0（n_steps = 0, edep_MeV = 0），保住总事例数这个分母。'},
-  3: {all:'入射 γ 带着 6 MeV 穿过了 Shape2，没发生作用，edep 也是 0。它和 Event 0 在能量上看不出差别，只能靠 n_steps = 1 把「经过但未沉积」和「压根没经过」拆开。'}
+  14: {
+    all:'Track 1 在 z = 40.00 mm 进入 Shape2（GeomBnd），在 71.63 mm 发生 compt 散射丢掉 1.850385 MeV，随后从 100.00 mm 穿出。Track 2（creator = compt）在同一坐标、同一时刻（0.739 ns）诞生，分四步 eIoni 把这 1.850385 MeV 全部沉完。注意新径迹第 1 步的 Pre 状态是 Undef，不是 GeomBnd。',
+    loss:'总和变成 3.700770 MeV，刚好翻倍：γ 交给电子的 1.850385 MeV 算了一遍，电子电离沉积的 1.850385 MeV 又算了一遍。全样本 1,000 个事例这样算会高估 2.09 倍。',
+    primary:'划掉的都是次级粒子。只留 parent_id = 0 的初级 γ，整件事例的沉积直接归零。',
+    notrans:'Event 14 里带 Transportation 的只有光子穿出那一步（edep = 0），这里看不出问题，切去 Event 124 再点一次就能看到陷阱。'
+  },
+  124: {
+    all:'γ 在 z = 96.15 mm 发生背向康普顿散射，把 5.552327 MeV 交给电子后自己往回飞并从侧面穿出（96.15 → 89.76 mm）。电子跑完最后 3.85 mm 直接冲出后表面（z = 100.00 mm），只留了 1.142857 MeV，带着 4.409469 MeV 离开。',
+    loss:'算出 6.695184 MeV，比入射光子的 6 MeV 还高：既重复算了 γ 转给电子的能量，又把电子带走的动能错算成了沉积。',
+    primary:'初级 γ 的 edep 依旧是 0，留在这里的 1.142857 MeV 全靠次级电子这一步。',
+    notrans:'踩坑了：Track 2 第 1 步因为撞到后表面边界被截断，PostStep 过程名报的是 Transportation，但沿途连续电离还是沉积了 1.142857 MeV。按过程名过滤 Transportation 会把薄探测器里的穿越沉积直接丢光。'
+  },
+  3: {
+    all:'入射 γ 在 0.634 ns 从 z = 40.00 mm 进入、100.00 mm 穿出（GeomBnd → GeomBnd : Transportation），动能纹丝不动。能量上它和 Event 0 一样是 0，全靠 n_steps = 1 和边界状态把「穿过未作用」拆出来。',
+    notrans:'这步本身 edep = 0，但过滤掉 Transportation 会连「γ 曾经穿过 Shape2」的几何记录也一并抹掉。'
+  },
+  0: {
+    all:'全程没有一步的 PreStepPoint 落在 Shape2 内，steps 表里查不到它。events 依然保留这一行（n_steps = 0，空 vector），保住总事例数这个分母。'
+  }
 };
 function render(){
   const e=current(), isLoss=mode==='loss';
@@ -130,41 +154,47 @@ function render(){
   $('count').textContent=`Run 0 · Shape2 内 ${e.n} 个 Step`;
   $('loss').classList.toggle('active',isLoss); $('dep').classList.toggle('active',!isLoss);
   $('records').replaceChildren(); $('strip').replaceChildren(); let total=0;
-  e.rows.forEach(([t,parent,n,pdg,k0,k1,d])=>{
-    const tr=$('records').insertRow(), skip=mode==='primary' && parent!==0;
+  e.rows.forEach(([t,parent,n,pdg,z0,z1,tm,k0,k1,d,s0,s1,proc,cr])=>{
+    const tr=$('records').insertRow();
+    const skip=(mode==='primary' && parent!==0) || (mode==='notrans' && proc==='Transportation');
     if(skip) tr.className='dim';
     const diff=k0-k1;
-    [`${pdg===22?'γ':'e⁻'} ${t}.${n}`,fmt(k0),fmt(k1),fmt(diff),fmt(d)].forEach((v,i)=>{
-      const cell=tr.insertCell(); cell.textContent=v;
-      if(i===(isLoss?3:4))cell.className='active';
-      if(i===0 && pdg===22)cell.className='particle';
+    const cols=[
+      `${pdg===22?'γ':'e⁻'} ${t}.${n}`,
+      `${z0.toFixed(1)}→${z1.toFixed(1)}`,
+      `${k0.toFixed(3)}→${k1.toFixed(3)}`,
+      fmt(diff),
+      fmt(d),
+      proc
+    ];
+    cols.forEach((v,i)=>{
+      const cell=tr.insertCell();
+      if(i===0){
+        cell.textContent=v;
+        const sub=document.createElement('small');sub.textContent=cr;sub.style.display='block';sub.style.fontWeight='400';cell.append(sub);
+      } else if(i===5){
+        cell.textContent=v;
+        const sub=document.createElement('small');sub.textContent=`${STATUS[s0]}→${STATUS[s1]}`;cell.append(sub);
+      } else {
+        cell.textContent=v;
+      }
+      if(i===(isLoss?3:4)) cell.className='active';
+      if(i===4) cell.classList.add('depcol');
+      if(i===0 && pdg===22) cell.className='particle';
+      if(i===5) cell.className='proc';
     });
     if(skip)return;
     const value=isLoss?diff:d; total+=value;
     if(value>0){const part=document.createElement('i');part.style.flex=String(value)+' 1 0%';if(pdg===22)part.className='loss';$('strip').append(part);}
   });
-  if(!e.n){const cell=$('records').insertRow().insertCell();cell.colSpan=5;cell.textContent='steps 表里没有这个 Event 的记录，它全程没进过 Shape2。';}
+  if(!e.n){const cell=$('records').insertRow().insertCell();cell.colSpan=6;cell.textContent='steps 表里没有这个 Event 的记录，它全程没进过 Shape2。';}
   const ok=Math.abs(total-e.edep)<1e-12;
   $('sum').textContent=`${ok?'对得上':'对不上'} · Σ ${fmt(total)} MeV`;
   $('truth').textContent=`events 表：${fmt(e.edep)} MeV`;
   $('result').classList.toggle('bad',!ok);
   $('why').textContent=notes[e.id][mode]||notes[e.id].all;
-  $('prompt').textContent=`Event ${e.id} 的 n_positive =`;
-  $('answer').value=''; $('feedback').textContent='';
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render();});
 $('event').onchange=()=>{mode='all';render();};
-$('test').onsubmit=ev=>{
-  ev.preventDefault();const e=current();const expected=e.rows.filter(r=>r[6]>0).length;
-  const correct=$('answer').valueAsNumber===expected;
-  $('feedback').className=correct?'':'bad';
-  $('feedback').textContent=!correct
-    ?'不太对，看最右边的 edep 列：按 Step 数、不算粒子数，edep 为 0 的行跳过。'
-    :e.n===0
-      ?`没错，Event ${e.id} 没进过 Shape2，n_positive 就是 0。`
-      :expected===0
-        ?`没错，虽然有 ${e.n} 个 Step，但 edep 全是 0，所以 n_positive 是 0。`
-        :`没错，${e.n} 个 Step 里只有这 ${expected} 步的 edep 大于 0。`;
-};
 render();
 </script></html>

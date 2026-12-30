@@ -31,6 +31,7 @@
 #define B1EventAction_h 1
 
 #include "G4UserEventAction.hh"
+#include "G4ThreeVector.hh"
 #include "globals.hh"
 
 class B1RunAction;
@@ -48,11 +49,14 @@ class B1EventAction : public G4UserEventAction
     virtual void EndOfEventAction(const G4Event* event);
 
     void AddEdep(G4double edep) { fEdep += edep; ++fNSteps; }
+    void RecordStep(G4int trackId, G4int parentId, G4int pdg,
+                    const G4ThreeVector& prePosMm, G4double preTimeNs,
+                    G4double edep);
 
   private:
     B1RunAction* fRunAction;
     G4double     fEdep;
-    G4int        fNSteps = 0;
+    G4int        fNSteps;
 };
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

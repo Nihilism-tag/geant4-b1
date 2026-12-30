@@ -67,31 +67,47 @@ B1RunAction::B1RunAction()
   accumulableManager->RegisterAccumulable(fEdep);
   accumulableManager->RegisterAccumulable(fEdep2);
 
-  // B1 recording lab: book once per thread; the column order is the fill order.
+  // B1 recording lab: book once; column IDs are checked against B1Analysis enums.
   auto* out = B1Analysis::Manager::Instance();
-#ifdef G4MULTITHREADED
-  out->SetNtupleMerging(true);
-  out->SetNtupleRowWise(false, true);  // Preserve rows when merging columns.
-#endif
-  B1Analysis::Check(out->CreateNtuple("events", "One row per event") == B1Analysis::Events,
+  B1Analysis::Check(out->CreateNtuple("events", "One row per event (scalars + step vectors)") == B1Analysis::Events,
                     "Cannot create events ntuple");
-  out->CreateNtupleIColumn("run_id");
-  out->CreateNtupleIColumn("event_id");
-  out->CreateNtupleIColumn("n_steps");
-  out->CreateNtupleDColumn("edep_MeV");
+  B1Analysis::Check(out->CreateNtupleIColumn("run_id") == B1Analysis::kEvRunId, "run_id col");
+  B1Analysis::Check(out->CreateNtupleIColumn("event_id") == B1Analysis::kEvEventId, "event_id col");
+  B1Analysis::Check(out->CreateNtupleIColumn("n_steps") == B1Analysis::kEvNSteps, "n_steps col");
+  B1Analysis::Check(out->CreateNtupleDColumn("edep_MeV") == B1Analysis::kEvEdepMeV, "edep_MeV col");
+  // Vector branches: filled by pushing to fStepBuf, flushed automatically on AddNtupleRow(Events).
+  out->CreateNtupleIColumn("step_track_id", fStepBuf.track_id);
+  out->CreateNtupleIColumn("step_parent_id", fStepBuf.parent_id);
+  out->CreateNtupleIColumn("step_pdg", fStepBuf.pdg);
+  out->CreateNtupleDColumn("step_pre_x_mm", fStepBuf.pre_x_mm);
+  out->CreateNtupleDColumn("step_pre_y_mm", fStepBuf.pre_y_mm);
+  out->CreateNtupleDColumn("step_pre_z_mm", fStepBuf.pre_z_mm);
+  out->CreateNtupleDColumn("step_pre_t_ns", fStepBuf.pre_t_ns);
+  out->CreateNtupleDColumn("step_edep_MeV", fStepBuf.edep_MeV);
   out->FinishNtuple();
 
-  B1Analysis::Check(out->CreateNtuple("steps", "All steps in the scoring volume") == B1Analysis::Steps,
+  B1Analysis::Check(out->CreateNtuple("steps", "All steps with PreStepPoint inside Shape2") == B1Analysis::Steps,
                     "Cannot create steps ntuple");
-  out->CreateNtupleIColumn("run_id");
-  out->CreateNtupleIColumn("event_id");
-  out->CreateNtupleIColumn("track_id");
-  out->CreateNtupleIColumn("parent_id");
-  out->CreateNtupleIColumn("step_no");
-  out->CreateNtupleIColumn("pdg");
-  out->CreateNtupleDColumn("pre_ke_MeV");
-  out->CreateNtupleDColumn("post_ke_MeV");
-  out->CreateNtupleDColumn("edep_MeV");
+  B1Analysis::Check(out->CreateNtupleIColumn("run_id") == B1Analysis::kStRunId, "st run_id col");
+  B1Analysis::Check(out->CreateNtupleIColumn("event_id") == B1Analysis::kStEventId, "st event_id col");
+  B1Analysis::Check(out->CreateNtupleIColumn("track_id") == B1Analysis::kStTrackId, "st track_id col");
+  B1Analysis::Check(out->CreateNtupleIColumn("parent_id") == B1Analysis::kStParentId, "st parent_id col");
+  B1Analysis::Check(out->CreateNtupleIColumn("step_no") == B1Analysis::kStStepNo, "st step_no col");
+  B1Analysis::Check(out->CreateNtupleIColumn("pdg") == B1Analysis::kStPdg, "st pdg col");
+  B1Analysis::Check(out->CreateNtupleDColumn("pre_x_mm") == B1Analysis::kStPreXmm, "st pre_x col");
+  B1Analysis::Check(out->CreateNtupleDColumn("pre_y_mm") == B1Analysis::kStPreYmm, "st pre_y col");
+  B1Analysis::Check(out->CreateNtupleDColumn("pre_z_mm") == B1Analysis::kStPreZmm, "st pre_z col");
+  B1Analysis::Check(out->CreateNtupleDColumn("post_x_mm") == B1Analysis::kStPostXmm, "st post_x col");
+  B1Analysis::Check(out->CreateNtupleDColumn("post_y_mm") == B1Analysis::kStPostYmm, "st post_y col");
+  B1Analysis::Check(out->CreateNtupleDColumn("post_z_mm") == B1Analysis::kStPostZmm, "st post_z col");
+  B1Analysis::Check(out->CreateNtupleDColumn("pre_t_ns") == B1Analysis::kStPreTns, "st pre_t col");
+  B1Analysis::Check(out->CreateNtupleDColumn("pre_ke_MeV") == B1Analysis::kStPreKeMeV, "st pre_ke col");
+  B1Analysis::Check(out->CreateNtupleDColumn("post_ke_MeV") == B1Analysis::kStPostKeMeV, "st post_ke col");
+  B1Analysis::Check(out->CreateNtupleDColumn("edep_MeV") == B1Analysis::kStEdepMeV, "st edep col");
+  B1Analysis::Check(out->CreateNtupleIColumn("pre_status") == B1Analysis::kStPreStatus, "st pre_status col");
+  B1Analysis::Check(out->CreateNtupleIColumn("post_status") == B1Analysis::kStPostStatus, "st post_status col");
+  B1Analysis::Check(out->CreateNtupleSColumn("process") == B1Analysis::kStProcess, "st process col");
+  B1Analysis::Check(out->CreateNtupleSColumn("creator") == B1Analysis::kStCreator, "st creator col");
   out->FinishNtuple();
 }
 

@@ -30,6 +30,7 @@
 #ifndef B1RunAction_h
 #define B1RunAction_h 1
 
+#include "B1Analysis.hh"
 #include "G4UserRunAction.hh"
 #include "G4Accumulable.hh"
 #include "globals.hh"
@@ -53,10 +54,12 @@ class B1RunAction : public G4UserRunAction
     virtual void   EndOfRunAction(const G4Run*);
 
     void AddEdep (G4double edep); 
+    B1Analysis::EventStepVectors& StepBuffers() { return fStepBuf; }
 
   private:
     G4Accumulable<G4double> fEdep;
     G4Accumulable<G4double> fEdep2;
+    B1Analysis::EventStepVectors fStepBuf;
 };
 
 #endif

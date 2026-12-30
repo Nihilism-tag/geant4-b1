@@ -1,26 +1,62 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>速查 · B1 ROOT 字段</title><style>
-*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:800px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>速查 · B1 ROOT 字段与 Pre/Post 状态</title><style>
+*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:880px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}td.proc{text-align:left;white-space:normal;font-family:inherit;font-weight:400;color:var(--ink)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
 </style>
-<header>B1 / ROOT 字段速查<a href="../lessons/0001-step-to-event.html">返回第一课</a></header>
-<main><h1>ROOT 输出结构速查</h1>
-<p>每次 Run 开始时新建一个 <code>b1_run&lt;ID&gt;.root</code>，里面放两棵 TTree。不同进程跑的作业都会从 Run 0 编起，别把并行作业输到同一个目录里互相覆盖，后续并表时另加一列 <code>job_id</code>。</p>
-<h2>events（Ntuple 0，每个 Event 一行）</h2><pre>0  run_id      int     Run 编号
-1  event_id    int     当前 Run 内的 Event 编号（从 0 开始）
-2  n_steps     int     落在 Shape2 内的 Step 总数，含 edep = 0 的步
-3  edep_MeV    double  Shape2 内所有 Track 的能量沉积总和（MeV）</pre>
-<h2>steps（Ntuple 1，Shape2 内每个 Step 一行）</h2><pre>0  run_id       int     ┐ 与 events 关联的联合键
-1  event_id     int     ┘
-2  track_id     int     当前 Event 内的 Track 编号
-3  parent_id    int     产生该 Track 的父粒子 TrackID；初级粒子为 0
-4  step_no      int     该 Track 从产生起累计的步号，不是 Shape2 内的局部序号
-5  pdg          int     PDG 粒子编码（γ = 22，e⁻ = 11）
-6  pre_ke_MeV   double  PreStepPoint 动能（MeV）
-7  post_ke_MeV  double  PostStepPoint 动能（MeV）
-8  edep_MeV     double  本步在材料中的局部能量沉积（MeV）</pre>
-<p>Ntuple 编号和列号各自从 0 算起。<code>FillNtupleDColumn(1, 8, e / MeV)</code> 填的是 <code>steps</code> 表的 <code>edep_MeV</code> 列，真正把这一行写进缓冲区的是后面的 <code>AddNtupleRow(1)</code>。</p>
-<h2>回读核对要点</h2><ol><li>每个 <code>(run_id, event_id)</code> 在 <code>events</code> 里必须且只能出现一次，没进过 Shape2 的零步事例不能丢。</li><li>同一 Event 内，<code>(track_id, step_no)</code> 不能重复。因为只记录了 Shape2 里的步，某条次级径迹的 <code>parent_id</code> 对应的父粒子未必出现在 <code>steps</code> 里。</li><li>按 <code>(run_id, event_id)</code> 把 <code>steps</code> 的行数和 <code>edep_MeV</code> 分别聚合（无匹配步的 Event 记 0），再跟 <code>events</code> 比对。这样能抓出漏清零、漏写行和重复计数，但抓不出两张表一起选错逻辑体或统一用错单位的 bug。</li></ol>
-<p>还要区分一个概念：Geant4 里的 Step 只是蒙特卡洛输运的一步，不等同于探测器的单个 hit 或电子学读出。落到硅条或量能器通道上，后面还得做几何合并和数字化（Digitization）。</p></main>
-<footer><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/check.py">校验脚本 check.py</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Tracking 文档</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager 文档</a><details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
+<header>B1 / ROOT · Pre/Post · 架构速查<a href="../lessons/0001-step-to-event.html">返回第一课</a></header>
+<main><h1>ROOT 字段与 Pre/Post 速查</h1>
+<p>每次 Run 开始时新建 <code>b1_run&lt;ID&gt;.root</code>，内含两棵 TTree。不同进程跑的作业都会从 Run 0 编起，别把并行作业输到同一个目录互相覆盖，并表时另加 <code>job_id</code>。</p>
+<h2>PreStepPoint vs PostStepPoint：该从哪边取</h2>
+<div class="wrap"><table><thead><tr><th>物理量 / 问题</th><th style="text-align:left">取值点</th><th style="text-align:left">常见坑</th></tr></thead><tbody>
+<tr><td>当前 Step 属于哪个逻辑体</td><td class="proc"><code>PreStepPoint</code></td><td class="proc">穿出边界时 Post 已切到下一个体积，按 Post 筛会漏掉穿出步或串体积</td></tr>
+<tr><td>粒子刚进入体积（入射点/时间）</td><td class="proc"><code>PreStepPoint</code> 且 <code>pre_status == 1</code></td><td class="proc">在体积内新诞生的次级径迹第 1 步 <code>pre_status == 7 (Undef)</code>，不是 1</td></tr>
+<tr><td>粒子刚穿出体积（出射点）</td><td class="proc"><code>PostStepPoint</code> 且 <code>post_status == 1</code></td><td class="proc">穿出步的 <code>process</code> 是 <code>Transportation</code>，但沿途 <code>edep</code> 仍可能大于 0</td></tr>
+<tr><td>限制本步的物理过程名</td><td class="proc"><code>PostStepPoint-&gt;GetProcessDefinedStep()</code></td><td class="proc">只挂在 Post 上；需判空，且连续电离在穿边界时也会被 <code>Transportation</code> 覆盖</td></tr>
+<tr><td>是谁产生了这条 Track</td><td class="proc"><code>track-&gt;GetCreatorProcess()</code></td><td class="proc">初级粒子返回 <code>nullptr</code>，判空后记作 <code>primary</code></td></tr>
+<tr><td>本步材料沉积能量</td><td class="proc"><code>step-&gt;GetTotalEnergyDeposit()</code></td><td class="proc">绝对别用 <code>PreKE - PostKE</code> 替代（会重复记次级粒子并错算逃逸动能）</td></tr>
+</tbody></table></div>
+<h2>G4StepStatus 状态码（Geant4 10.6.3）</h2><pre>0  fWorldBoundary         撞到世界边界
+1  fGeomBoundary          撞到几何体积边界（进出 Shape2 的标志）
+2  fAtRestDoItProc        静止过程（如正电子湮灭、衰变）
+3  fAlongStepDoItProc     连续过程限步（如带电粒子 eIoni）
+4  fPostStepDoItProc      离散过程限步（如光子 compt、phot、conv）
+5  fUserDefinedLimit      用户设定的最大步长限制
+6  fExclusivelyForcedProc 强制过程
+7  fUndefined             刚诞生 Track 的第 1 步 PreStepPoint 状态</pre>
+<h2>events（Ntuple 0，每个 Event 一行：标量 + vector 分支）</h2><pre>0  run_id          int             Run 编号
+1  event_id        int             当前 Run 内的 Event 编号（从 0 起）
+2  n_steps         int             Shape2 内的 Step 总数，含 edep = 0 的步
+3  edep_MeV        double          Shape2 内所有 Track 的能量沉积总和（MeV）
+-  step_track_id   vector&lt;int&gt;     ┐ 绑定到 B1Analysis::EventStepVectors，
+-  step_parent_id  vector&lt;int&gt;     │ Event 开始时 Clear()，
+-  step_pdg        vector&lt;int&gt;     │ EndOfEventAction 调用 AddNtupleRow(0)
+-  step_pre_x_mm   vector&lt;double&gt;  │ 时自动落盘；零步事例写空 vector。
+-  step_pre_y_mm   vector&lt;double&gt;  │ 支持 O(1) events.GetEntry(id) 读取。
+-  step_pre_z_mm   vector&lt;double&gt;  │
+-  step_pre_t_ns   vector&lt;double&gt;  │
+-  step_edep_MeV   vector&lt;double&gt;  ┘</pre>
+<h2>steps（Ntuple 1，Shape2 内每个 Step 一行）</h2><pre> 0  run_id       int     ┐ 关联键
+ 1  event_id     int     ┘
+ 2  track_id     int     Event 内的 Track 编号
+ 3  parent_id    int     父粒子 TrackID；初级粒子为 0
+ 4  step_no      int     该 Track 从产生起累计的步号，非 Shape2 内局部序号
+ 5  pdg          int     PDG 编码（γ = 22，e⁻ = 11，e⁺ = -11，geantino = 0）
+ 6  pre_x_mm     double  ┐ PreStepPoint 位置（mm）
+ 7  pre_y_mm     double  │
+ 8  pre_z_mm     double  ┘
+ 9  post_x_mm    double  ┐ PostStepPoint 位置（mm）
+10  post_y_mm    double  │
+11  post_z_mm    double  ┘
+12  pre_t_ns     double  PreStepPoint 全局时间（ns）
+13  pre_ke_MeV   double  步前动能（MeV）
+14  post_ke_MeV  double  步后动能（MeV）
+15  edep_MeV     double  本步局部能量沉积（MeV）
+16  pre_status   int     PreStepPoint 的 G4StepStatus
+17  post_status  int     PostStepPoint 的 G4StepStatus
+18  process      string  PostStepPoint 限步过程名（如 compt、eIoni、Transportation）
+19  creator      string  该 Track 的产生过程名（初级粒子记 primary）</pre>
+<p>列号全部集中在 <code>B1/include/B1Analysis.hh</code> 的 <code>EventCol</code> 和 <code>StepCol</code> 枚举里，建表时会用 <code>B1Analysis::Check</code> 校验顺序，杜绝裸数字错位。</p>
+<h2>回读核对与物理边界</h2><ol><li>每个 <code>(run_id, event_id)</code> 在 <code>events</code> 里必须且只能出现一次，没进过 Shape2 的零步事例不能丢；其 vector 长度必须严格等于 <code>n_steps</code>。</li><li>同一 Event 内，<code>(track_id, step_no)</code> 不能重复。因为只录了 Shape2 里的步，次级粒子的 <code>parent_id</code> 对应的母粒子未必出现在表里（完整家谱需要 <code>TrackingAction</code> + <code>TrackInformation</code> 透传）。</li><li><code>check.py</code> 会把 <code>events</code> 标量、<code>events</code> vector 分支和 <code>steps</code> 平铺行做三方逐元素核对；但它检查的是自洽性，抓不出两张表一起选错逻辑体或统一用错单位的 bug。</li></ol>
+<p>最后记住：Step 是蒙特卡洛输运的一步，不等同于探测器的单个 hit 或电子学读出。到了硅条或量能器，还需要经过 <code>SensitiveDetector</code> 收集和数字化（Digitization）。</p></main>
+<footer><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/check.py">check.py</a> · <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/explore.py">explore.py</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Tracking 文档</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager 文档</a><details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
 Version 1.0, 28 June 2006
 
 Copyright (c) Copyright Holders of the Geant4 Collaboration, 1994-2006.

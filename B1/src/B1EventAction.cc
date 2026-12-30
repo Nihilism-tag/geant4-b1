@@ -41,7 +41,8 @@
 B1EventAction::B1EventAction(B1RunAction* runAction)
 : G4UserEventAction(),
   fRunAction(runAction),
-  fEdep(0.)
+  fEdep(0.),
+  fNSteps(0)
 {} 
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -55,21 +56,40 @@ void B1EventAction::BeginOfEventAction(const G4Event*)
 {    
   fEdep = 0.;
   fNSteps = 0;
+  fRunAction->StepBuffers().Clear();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+void B1EventAction::RecordStep(G4int trackId, G4int parentId, G4int pdg,
+                               const G4ThreeVector& prePosMm, G4double preTimeNs,
+                               G4double edep)
+{
+  AddEdep(edep);
+  auto& buf = fRunAction->StepBuffers();
+  buf.track_id.push_back(trackId);
+  buf.parent_id.push_back(parentId);
+  buf.pdg.push_back(pdg);
+  buf.pre_x_mm.push_back(prePosMm.x());
+  buf.pre_y_mm.push_back(prePosMm.y());
+  buf.pre_z_mm.push_back(prePosMm.z());
+  buf.pre_t_ns.push_back(preTimeNs);
+  buf.edep_MeV.push_back(edep / MeV);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 void B1EventAction::EndOfEventAction(const G4Event* event)
 {
-  // Keep the denominator: even a no-step event has exactly one row.
+  // Keep the denominator: even a no-step event gets one row (with empty step vectors).
   auto* out = B1Analysis::Manager::Instance();
   const auto id = B1Analysis::Events;
   const auto run = G4RunManager::GetRunManager()->GetCurrentRun()->GetRunID();
   B1Analysis::Check(
-    out->FillNtupleIColumn(id, 0, run) &&
-    out->FillNtupleIColumn(id, 1, event->GetEventID()) &&
-    out->FillNtupleIColumn(id, 2, fNSteps) &&
-    out->FillNtupleDColumn(id, 3, fEdep / MeV) &&
+    out->FillNtupleIColumn(id, B1Analysis::kEvRunId, run) &&
+    out->FillNtupleIColumn(id, B1Analysis::kEvEventId, event->GetEventID()) &&
+    out->FillNtupleIColumn(id, B1Analysis::kEvNSteps, fNSteps) &&
+    out->FillNtupleDColumn(id, B1Analysis::kEvEdepMeV, fEdep / MeV) &&
     out->AddNtupleRow(id), "Cannot record event");
 
   // accumulate statistics in run action

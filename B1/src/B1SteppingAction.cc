@@ -35,6 +35,7 @@
 #include "G4Run.hh"
 #include "G4Track.hh"
 #include "G4ParticleDefinition.hh"
+#include "G4VProcess.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Step.hh"
 #include "G4Event.hh"
@@ -74,24 +75,50 @@ void B1SteppingAction::UserSteppingAction(const G4Step* step)
   if (volume != fScoringVolume) return;
 
   // collect energy deposited in this step
-  G4double edepStep = step->GetTotalEnergyDeposit();
-  fEventAction->AddEdep(edepStep);
+  const G4double edepStep = step->GetTotalEnergyDeposit();
+  const auto* pre   = step->GetPreStepPoint();
+  const auto* post  = step->GetPostStepPoint();
+  const auto* track = step->GetTrack();
 
-  // Record this step, not the running event total. Keep zero deposits too.
+  const G4ThreeVector prePosMm  = pre->GetPosition() / mm;
+  const G4ThreeVector postPosMm = post->GetPosition() / mm;
+  const G4double preTimeNs = pre->GetGlobalTime() / ns;
+  const G4int trackId  = track->GetTrackID();
+  const G4int parentId = track->GetParentID();
+  const G4int pdg      = track->GetDefinition()->GetPDGEncoding();
+
+  fEventAction->RecordStep(trackId, parentId, pdg, prePosMm, preTimeNs, edepStep);
+
+  const auto* stepProc    = post->GetProcessDefinedStep();
+  const auto* creatorProc = track->GetCreatorProcess();
+  const G4String procName    = stepProc    ? stepProc->GetProcessName()    : G4String("none");
+  const G4String creatorName = creatorProc ? creatorProc->GetProcessName() : G4String("primary");
+
+  // Record this step with explicit Pre/Post quantities and process metadata.
   auto* out = B1Analysis::Manager::Instance();
   const auto id = B1Analysis::Steps;
   const auto* rm = G4RunManager::GetRunManager();
-  const auto* track = step->GetTrack();
   B1Analysis::Check(
-    out->FillNtupleIColumn(id, 0, rm->GetCurrentRun()->GetRunID()) &&
-    out->FillNtupleIColumn(id, 1, rm->GetCurrentEvent()->GetEventID()) &&
-    out->FillNtupleIColumn(id, 2, track->GetTrackID()) &&
-    out->FillNtupleIColumn(id, 3, track->GetParentID()) &&
-    out->FillNtupleIColumn(id, 4, track->GetCurrentStepNumber()) &&
-    out->FillNtupleIColumn(id, 5, track->GetDefinition()->GetPDGEncoding()) &&
-    out->FillNtupleDColumn(id, 6, step->GetPreStepPoint()->GetKineticEnergy() / MeV) &&
-    out->FillNtupleDColumn(id, 7, step->GetPostStepPoint()->GetKineticEnergy() / MeV) &&
-    out->FillNtupleDColumn(id, 8, edepStep / MeV) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStRunId, rm->GetCurrentRun()->GetRunID()) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStEventId, rm->GetCurrentEvent()->GetEventID()) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStTrackId, trackId) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStParentId, parentId) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStStepNo, track->GetCurrentStepNumber()) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStPdg, pdg) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPreXmm, prePosMm.x()) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPreYmm, prePosMm.y()) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPreZmm, prePosMm.z()) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPostXmm, postPosMm.x()) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPostYmm, postPosMm.y()) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPostZmm, postPosMm.z()) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPreTns, preTimeNs) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPreKeMeV, pre->GetKineticEnergy() / MeV) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStPostKeMeV, post->GetKineticEnergy() / MeV) &&
+    out->FillNtupleDColumn(id, B1Analysis::kStEdepMeV, edepStep / MeV) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStPreStatus, static_cast<G4int>(pre->GetStepStatus())) &&
+    out->FillNtupleIColumn(id, B1Analysis::kStPostStatus, static_cast<G4int>(post->GetStepStatus())) &&
+    out->FillNtupleSColumn(id, B1Analysis::kStProcess, procName) &&
+    out->FillNtupleSColumn(id, B1Analysis::kStCreator, creatorName) &&
     out->AddNtupleRow(id), "Cannot record step");
 }
 
