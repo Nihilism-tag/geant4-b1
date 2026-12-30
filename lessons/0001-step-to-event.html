@@ -1183,18 +1183,46 @@ const cssVar = name => getComputedStyle(document.documentElement).getPropertyVal
 const spColor = pdg => cssVar(pdg === 22 ? '--gamma' : (pdg === -11 ? '--pos' : '--accent'));
 const isSkipped = r => (state.mode === 'primary' && r[1] !== 0) || (state.mode === 'notrans' && r[16] === 'Transportation');
 
-// Tooltip (global single listener)
+// Tooltip (global single listener + target-scope guard)
 const tip = $('tip');
 let tipOn = false;
-document.addEventListener('mousemove', ev => {
-  if (!tipOn) return;
+function placeTip(ev) {
+  if (!ev) return;
   const x = Math.min(window.innerWidth - tip.offsetWidth - 12, ev.clientX + 14);
   const y = Math.min(window.innerHeight - tip.offsetHeight - 12, ev.clientY + 14);
   tip.style.left = Math.max(8, x) + 'px';
   tip.style.top = Math.max(8, y) + 'px';
+}
+function showTip(lines, ev) {
+  tip.innerHTML = lines.join('<br>');
+  tip.style.display = 'block';
+  tipOn = true;
+  placeTip(ev);
+}
+function hideTip() {
+  if (!tipOn && tip.style.display === 'none') return;
+  tip.style.display = 'none';
+  tipOn = false;
+}
+function clearHover() {
+  hideTip();
+  if (state.hoverStep !== -1 || state.hoverTrack !== -1) {
+    state.hoverStep = -1;
+    state.hoverTrack = -1;
+    highlightSync();
+  }
+}
+document.addEventListener('mousemove', ev => {
+  if (!tipOn) return;
+  if (!ev.target || !ev.target.closest || !ev.target.closest('[data-tip]')) {
+    clearHover();
+    return;
+  }
+  placeTip(ev);
 });
-function showTip(lines) { tip.innerHTML = lines.join('<br>'); tip.style.display = 'block'; tipOn = true; }
-function hideTip() { tip.style.display = 'none'; tipOn = false; }
+window.addEventListener('scroll', clearHover, {passive: true});
+window.addEventListener('blur', clearHover);
+document.addEventListener('mouseleave', clearHover);
 
 // Theme toggle
 function applyTheme(theme) {
@@ -1247,6 +1275,7 @@ function selectEvent(id) {
 
 // Render Shape2 Geometry Cross-Section SVG
 function renderGeo() {
+  hideTip();
   const ev = currentEv();
   const svg = $('geoSvg');
   svg.replaceChildren();
@@ -1346,59 +1375,60 @@ function renderGeo() {
     const p1x = sx(z0), p1y = sy(isZY ? y0 : x0);
     const p2x = sx(z1), p2y = sy(isZY ? y1 : x1);
     const skip = isSkipped(r);
-    const isHl = state.hoverStep === idx || (state.hoverTrack === tid && state.hoverStep === -1);
-    const dimOthers = (state.hoverStep !== -1 || state.hoverTrack !== -1) && !isHl;
     const col = skip ? mutedC : spColor(pdg);
-    const op = skip ? 0.3 : (dimOthers ? 0.25 : 0.95);
+    const baseW = pdg === 22 ? 1.8 : 2.3;
+    const stepG = svgEl('g', {class:'geo-step', 'data-idx':idx, 'data-tid':tid, 'data-skip':skip?1:0, 'data-bw':baseW});
 
     // Energy deposit halo at midpoint
     if (edep > 0 && !skip) {
       const rad = Math.max(4, Math.min(20, 4 + Math.sqrt(edep) * 11));
-      plotG.append(svgEl('circle', {
-        cx: 0.5*(p1x+p2x), cy: 0.5*(p1y+p2y), r: rad,
-        fill: col, opacity: isHl ? 0.34 : 0.16, style:'pointer-events:none'
+      stepG.append(svgEl('circle', {
+        'data-role':'halo', cx: 0.5*(p1x+p2x), cy: 0.5*(p1y+p2y), r: rad,
+        fill: col, opacity: 0.16, style:'pointer-events:none'
       }));
     }
 
     // Segment line
     const lineAttrs = {
-      x1:p1x, y1:p1y, x2:p2x, y2:p2y,
-      stroke: col, 'stroke-width': isHl ? 3.5 : (pdg === 22 ? 1.8 : 2.3),
-      opacity: op, 'stroke-linecap':'round'
+      'data-role':'seg', x1:p1x, y1:p1y, x2:p2x, y2:p2y,
+      stroke: col, 'stroke-width': baseW,
+      opacity: skip ? 0.3 : 0.95, 'stroke-linecap':'round', style:'pointer-events:none'
     };
     if (pdg === 22 || skip) lineAttrs['stroke-dasharray'] = pdg === 22 ? '6 4' : '3 3';
-    plotG.append(svgEl('line', lineAttrs));
+    stepG.append(svgEl('line', lineAttrs));
 
     // Pre/Post vertex markers
+    const mkOp = skip ? 0.3 : 0.95;
     if (s0 === 1) { // GeomBnd entry diamond
-      plotG.append(svgEl('rect', {
-        x:p1x-3.5, y:p1y-3.5, width:7, height:7,
+      stepG.append(svgEl('rect', {
+        'data-role':'mk', x:p1x-3.5, y:p1y-3.5, width:7, height:7,
         transform:`rotate(45 ${p1x} ${p1y})`,
-        fill:col, opacity:op, style:'pointer-events:none'
+        fill:col, opacity:mkOp, style:'pointer-events:none'
       }));
     }
     if (s1 === 1) { // GeomBnd exit diamond
-      plotG.append(svgEl('rect', {
-        x:p2x-3.5, y:p2y-3.5, width:7, height:7,
+      stepG.append(svgEl('rect', {
+        'data-role':'mk', x:p2x-3.5, y:p2y-3.5, width:7, height:7,
         transform:`rotate(45 ${p2x} ${p2y})`,
-        fill:cssVar('--panel'), stroke:col, 'stroke-width':1.8, opacity:op, style:'pointer-events:none'
+        fill:cssVar('--panel'), stroke:col, 'stroke-width':1.8, opacity:mkOp, style:'pointer-events:none'
       }));
     } else if (s1 === 4) { // Discrete PostStep ring
-      plotG.append(svgEl('circle', {
-        cx:p2x, cy:p2y, r:4.5, fill:cssVar('--panel'), stroke:col, 'stroke-width':1.8, opacity:op, style:'pointer-events:none'
+      stepG.append(svgEl('circle', {
+        'data-role':'mk', cx:p2x, cy:p2y, r:4.5, fill:cssVar('--panel'), stroke:col, 'stroke-width':1.8, opacity:mkOp, style:'pointer-events:none'
       }));
     } else if (s1 === 2) { // AtRest double ring (annihilation)
-      plotG.append(svgEl('circle', {cx:p2x, cy:p2y, r:6.5, fill:'none', stroke:col, 'stroke-width':1.5, opacity:op, style:'pointer-events:none'}));
-      plotG.append(svgEl('circle', {cx:p2x, cy:p2y, r:3, fill:col, opacity:op, style:'pointer-events:none'}));
+      stepG.append(svgEl('circle', {'data-role':'mk', cx:p2x, cy:p2y, r:6.5, fill:'none', stroke:col, 'stroke-width':1.5, opacity:mkOp, style:'pointer-events:none'}));
+      stepG.append(svgEl('circle', {'data-role':'mk', cx:p2x, cy:p2y, r:3, fill:col, opacity:mkOp, style:'pointer-events:none'}));
     }
 
     // Invisible wide hit area for easy hover/click
     const hit = svgEl('line', {
-      x1:p1x, y1:p1y, x2:p2x, y2:p2y,
+      'data-tip':'1', x1:p1x, y1:p1y, x2:p2x, y2:p2y,
       stroke:'transparent', 'stroke-width':14, style:'cursor:pointer'
     });
-    hit.addEventListener('mouseenter', () => {
+    hit.addEventListener('mouseenter', ev => {
       state.hoverStep = idx;
+      state.hoverTrack = -1;
       highlightSync();
       showTip([
         `#${idx+1} ${spSym(pdg)} Track ${tid}.${stp} (parent=${par}, ${cr})`,
@@ -1406,10 +1436,11 @@ function renderGeo() {
         `Post: (${x1}, ${y1}, ${z1}) mm`,
         `K: ${k0.toFixed(4)} → ${k1.toFixed(4)} MeV  |  edep: ${edep.toFixed(6)} MeV`,
         `${STATUS[s0]} → ${STATUS[s1]} : ${proc}`
-      ]);
+      ], ev);
     });
-    hit.addEventListener('mouseleave', () => { state.hoverStep = -1; hideTip(); highlightSync(); });
-    plotG.append(hit);
+    hit.addEventListener('mouseleave', clearHover);
+    stepG.append(hit);
+    plotG.append(stepG);
   });
 
   // Plot border frame
@@ -1419,6 +1450,7 @@ function renderGeo() {
 
 // Render Particle Genealogy Tree SVG
 function renderTree() {
+  hideTip();
   const ev = currentEv();
   const svg = $('treeSvg');
   svg.replaceChildren();
@@ -1487,34 +1519,34 @@ function renderTree() {
   tracks.forEach(t => {
     const {x, y} = pos.get(t.id);
     const col = spColor(t.pdg);
-    const isHl = state.hoverTrack === t.id || (state.hoverStep >= 0 && ev.rows[state.hoverStep][0] === t.id);
-    const g = svgEl('g', {style:'cursor:pointer'});
+    const g = svgEl('g', {class:'tree-node', 'data-tip':'1', 'data-tid':t.id, 'data-col':col, style:'cursor:pointer'});
     g.append(svgEl('rect', {
-      x: x - 46, y: y - 19, width: 92, height: 38, rx: 5,
+      'data-role':'box', x: x - 46, y: y - 19, width: 92, height: 38, rx: 5,
       fill: cssVar('--panel'),
-      stroke: isHl ? col : cssVar('--border-strong'),
-      'stroke-width': isHl ? 2.2 : 1.2
+      stroke: cssVar('--border-strong'),
+      'stroke-width': 1.2
     }));
     g.append(svgEl('text', {
-      x: x - 38, y: y - 3, fill: col, 'font-size': 11, 'font-weight': 700, 'font-family':'var(--mono)'
+      x: x - 38, y: y - 3, fill: col, 'font-size': 11, 'font-weight': 700, 'font-family':'var(--mono)', style:'pointer-events:none'
     }, `${spSym(t.pdg)} T${t.id}`));
     g.append(svgEl('text', {
-      x: x + 39, y: y - 3, 'text-anchor':'end', fill: cssVar('--muted'), 'font-size': 9.5, 'font-family':'var(--mono)'
+      x: x + 39, y: y - 3, 'text-anchor':'end', fill: cssVar('--muted'), 'font-size': 9.5, 'font-family':'var(--mono)', style:'pointer-events:none'
     }, `栈#${t.order}`));
     g.append(svgEl('text', {
-      x: x - 38, y: y + 12, fill: cssVar('--ink'), 'font-size': 9.5, 'font-family':'var(--mono)'
+      x: x - 38, y: y + 12, fill: cssVar('--ink'), 'font-size': 9.5, 'font-family':'var(--mono)', style:'pointer-events:none'
     }, `edep ${t.edep.toFixed(2)}`));
-    g.addEventListener('mouseenter', () => {
+    g.addEventListener('mouseenter', ev => {
       state.hoverTrack = t.id;
+      state.hoverStep = -1;
       highlightSync();
       showTip([
         `Track ${t.id} (${spSym(t.pdg)}, parent=${t.parent})`,
         `产生过程: ${t.creator}  |  执行栈序: #${t.order}`,
         `首步动能: ${t.k0.toFixed(4)} MeV`,
         `Shape2 内 ${t.n} 步，合计 edep = ${t.edep.toFixed(6)} MeV`
-      ]);
+      ], ev);
     });
-    g.addEventListener('mouseleave', () => { state.hoverTrack = -1; hideTip(); highlightSync(); });
+    g.addEventListener('mouseleave', clearHover);
     svg.append(g);
   });
 }
@@ -1636,8 +1668,35 @@ function renderAccountingAndTable() {
 }
 
 function highlightSync() {
-  renderGeo();
-  renderTree();
+  const ev = currentEv();
+  const anyHover = state.hoverStep !== -1 || state.hoverTrack !== -1;
+  const activeTid = state.hoverStep >= 0 && ev.rows[state.hoverStep] ? ev.rows[state.hoverStep][0] : state.hoverTrack;
+
+  document.querySelectorAll('#geoSvg g.geo-step').forEach(g => {
+    const i = Number(g.dataset.idx), t = Number(g.dataset.tid);
+    const skip = g.dataset.skip === '1';
+    const baseW = Number(g.dataset.bw);
+    const isHl = state.hoverStep === i || (state.hoverTrack === t && state.hoverStep === -1);
+    const dim = anyHover && !isHl;
+    const op = skip ? 0.3 : (dim ? 0.25 : 0.95);
+    const seg = g.querySelector('[data-role="seg"]');
+    if (seg) { seg.setAttribute('stroke-width', isHl ? '3.5' : String(baseW)); seg.setAttribute('opacity', String(op)); }
+    const halo = g.querySelector('[data-role="halo"]');
+    if (halo) halo.setAttribute('opacity', isHl ? '0.34' : (dim ? '0.07' : '0.16'));
+    g.querySelectorAll('[data-role="mk"]').forEach(m => m.setAttribute('opacity', String(op)));
+  });
+
+  const borderStrong = cssVar('--border-strong');
+  document.querySelectorAll('#treeSvg g.tree-node').forEach(g => {
+    const t = Number(g.dataset.tid);
+    const isHl = activeTid === t;
+    const box = g.querySelector('[data-role="box"]');
+    if (box) {
+      box.setAttribute('stroke', isHl ? g.dataset.col : borderStrong);
+      box.setAttribute('stroke-width', isHl ? '2.2' : '1.2');
+    }
+  });
+
   document.querySelectorAll('#stepBody tr.step-row').forEach(tr => {
     const i = Number(tr.dataset.idx), t = Number(tr.dataset.tid);
     const hl = state.hoverStep === i || (state.hoverTrack === t && state.hoverStep === -1);
@@ -1677,11 +1736,11 @@ function renderRunStats() {
     const y = sy(cnt), h = p.t + iH - y;
     const isPeak = idx === 19 || idx === 20; // 4.75-5.25 MeV double escape peak
     const rect = svgEl('rect', {
-      x, y, width: Math.max(2, bw - 2), height: Math.max(0, h), rx: 1.5,
+      'data-tip':'1', x, y, width: Math.max(2, bw - 2), height: Math.max(0, h), rx: 1.5,
       fill: isPeak ? cssVar('--pos') : cssVar('--accent'), opacity: isPeak ? 0.88 : 0.78,
       style:'cursor:pointer'
     });
-    rect.addEventListener('mouseenter', () => showTip([`[${lo.toFixed(2)}, ${hi.toFixed(2)}) MeV`, `事例数: ${cnt}`]));
+    rect.addEventListener('mouseenter', ev => showTip([`[${lo.toFixed(2)}, ${hi.toFixed(2)}) MeV`, `事例数: ${cnt}`], ev));
     rect.addEventListener('mouseleave', hideTip);
     svg.append(rect);
   });
@@ -1727,12 +1786,19 @@ function renderCode(key) {
 }
 
 function renderAll() {
+  hideTip();
   renderRibbon();
   renderGeo();
   renderTree();
   renderAccountingAndTable();
   renderRunStats();
+  highlightSync();
 }
+
+// Defensive container-level leave cleanup
+['geoSvg', 'treeSvg', 'histSvg', 'stepBody'].forEach(id => {
+  $(id).addEventListener('mouseleave', clearHover);
+});
 
 // Event bindings
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; renderGeo(); renderAccountingAndTable(); });
