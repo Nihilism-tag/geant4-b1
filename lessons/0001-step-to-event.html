@@ -1,44 +1,44 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课 · 光子少掉的能量去了哪里？</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课 · 光子丢了 1.85 MeV，edep 却是 0</title>
 <style>
 *{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:800px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
 </style>
-<header><span>B1 / 01　记录模拟信息</span><a href="#write">跳到写入代码 ↓</a></header>
-<main><h1>光子少掉的能量去了哪里？</h1>
-<p>在事例 14 的第一条记录里，γ 从 6 MeV 降到 4.149615 MeV，材料却没有在这一步得到能量。往下找：哪条径迹接过了这笔能量？</p>
-<p class="note">下面取自一次真实的 B1 模拟。只记录起点在计分体 Shape2 内的步，包含次级粒子，也包含零沉积的步。每个事例只发射一个 γ。</p>
-<section aria-label="逐步对账">
-<div class="band"><label>选择事例　<select id="event"><option value="14">Event 14</option><option value="124">Event 124</option><option value="0">Event 0</option><option value="3">Event 3</option></select></label><small id="count"></small></div>
-<nav aria-label="选择求和规则"><button data-mode="all" aria-pressed="true">累加沉积</button><button data-mode="loss" aria-pressed="false">累加动能差</button><button data-mode="primary" aria-pressed="false">只看初级粒子</button></nav>
-<p class="note">单位 MeV。径迹编号后的点号标记该径迹的步号；步号从出生起算，不因进入 Shape2 而重置。</p>
-<div class="wrap"><table><thead><tr><th>径迹.步</th><th>步前 K</th><th>步后 K</th><th id="loss">K前−K后</th><th id="dep">沉积</th></tr></thead><tbody id="records"></tbody></table></div>
+<header><span>B1 / 01 · 从 Step 到 Event</span><a href="#write">直接看代码 ↓</a></header>
+<main><h1>光子丢了 1.85 MeV，edep 却是 0</h1>
+<p>看 Event 14 的第一行：入射 γ 在 Shape2 里走完这步，动能从 6 MeV 掉到 4.149615 MeV，<code>edep</code> 一栏却是 0。少掉的 1.850385 MeV 给了紧接着产生的次级电子（Track 2），由它后面四步真正沉在材料里。</p>
+<p class="note">数据来自一次真实的 B1 串行模拟，每个 Event 打一个 6 MeV γ。凡是 <code>PreStepPoint</code> 落在 Shape2 内的 Step 都会写进 <code>steps</code>，次级粒子和 <code>edep = 0</code> 的步都留着。</p>
+<section aria-label="Step 与 Event 对账">
+<div class="band"><label>切换事例　<select id="event"><option value="14">Event 14</option><option value="124">Event 124</option><option value="0">Event 0</option><option value="3">Event 3</option></select></label><small id="count"></small></div>
+<nav aria-label="求和方式"><button data-mode="all" aria-pressed="true">按 edep 求和</button><button data-mode="loss" aria-pressed="false">按 ΔKE 求和</button><button data-mode="primary" aria-pressed="false">只算初级粒子</button></nav>
+<p class="note">能量单位 MeV。第一列是「粒子 TrackID.StepNo」，StepNo 自 Track 产生起按 1 递增，进 Shape2 不会归零。</p>
+<div class="wrap"><table><thead><tr><th>Track.Step</th><th>Pre-KE</th><th>Post-KE</th><th id="loss">ΔKE</th><th id="dep">edep</th></tr></thead><tbody id="records"></tbody></table></div>
 <div class="result" id="result" aria-live="polite"><output id="sum"></output><span class="num" id="truth"></span></div>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <p id="why" aria-live="polite"></p>
-<small>色条按当前求和中各步的占比绘制。棕色是 γ 的动能减少量，绿色对应电子。每次切换都按未舍入的数据重算。</small>
+<small>色条按当前求和里各步的占比切分，棕色是 γ，绿色是电子，切换规则时按原始双精度重算。</small>
 </section>
-<p><strong>再比较 Event 0 和 3。</strong>两个事例的总沉积都是零。若只留下 <code>edep &gt; 0</code> 的步，你还能分清“没有经过”和“经过但未沉积”吗？</p>
-<h2 id="write">一行 ROOT 记录代表什么？</h2>
-<p>这次模拟的 1,000 个事例中，447 个没有计分步，389 个有步但总沉积为零，164 个有正沉积。逐步表有 1,963 行，逐事例表必须有 1,000 行。先决定一行代表什么，再决定在哪儿提交它。</p>
-<ol><li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L69-L96">RunAction 构造函数</a>定义两张表。<code>events</code> 的表号是 0，<code>steps</code> 是 1。<code>FinishNtuple()</code> 结束列定义，不会写入事例。</li>
-<li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L54-L58">BeginOfEventAction</a> 把 <code>fEdep</code> 和 <code>fNSteps</code> 清零。它们属于事例，不属于某条径迹。</li>
-<li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L69-L95">UserSteppingAction</a> 选体积，取本步沉积，更新事例累加器，再把本步写入 <code>steps</code>。以下省略了其他列与错误检查。</li></ol>
+<p>切去看看 Event 0 和 Event 3。两个事例总沉积都是 0，但前者压根没碰着 Shape2，后者是 γ 穿过去了却没发生作用。在 <code>SteppingAction</code> 里顺手加一句 <code>if (edep == 0.) return;</code> 能省磁盘，代价是把这两类事例混在一起，后面算几何接受度或画入射位置，数据就已经缺了。</p>
+<h2 id="write">两张 TTree 怎么分工，代码插在哪里</h2>
+<p>这批 1,000 个 6 MeV γ 跑下来，447 个没进过 Shape2，389 个穿过去了但沉积为 0，剩下 164 个有正沉积。落到 ROOT 里，<code>steps</code> 一共 1,963 行，<code>events</code> 严格是 1,000 行。写输出前得先定好粒度：一张表的一行对应哪个层级，决定了 <code>AddNtupleRow()</code> 必须放进哪个回调。</p>
+<ol><li>在 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L69-L96">B1RunAction 构造函数</a> 里用 <code>G4RootAnalysisManager</code> 定义两张 Ntuple（0 号 <code>events</code>，1 号 <code>steps</code>）。<code>FinishNtuple()</code> 只收尾列定义，不会写数据；打开文件在 <code>BeginOfRunAction</code>，写出和关闭在 <code>EndOfRunAction</code>。</li>
+<li>每个 Event 开始时，<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L54-L58">BeginOfEventAction</a> 把 <code>fEdep</code> 和 <code>fNSteps</code> 清零，免得上一事例的能量串到下一事例。</li>
+<li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L69-L95">UserSteppingAction</a> 按 <code>PreStepPoint</code> 所在逻辑体判断是不是 Shape2。在里面的话，取出本步的 <code>GetTotalEnergyDeposit()</code>，累加到当前 Event，再立刻写进 <code>steps</code>（下面省去了其他列和错误检查）：</li></ol>
 <pre>const auto e = step-&gt;GetTotalEnergyDeposit();
 fEventAction-&gt;AddEdep(e);
 out-&gt;FillNtupleDColumn(B1Analysis::Steps, 8, e / MeV);
 out-&gt;AddNtupleRow(B1Analysis::Steps);</pre>
-<p><code>Fill</code> 的三个参数依次是表号、列号、数值。下面填的是<strong>另一张表</strong>，而且只有在 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L62-L76">EndOfEventAction</a> 才提交。一次也没进入 Shape2 的事例同样走这里。</p>
+<p><code>FillNtuple*Column</code> 依次传表号、列号和数值，列号按建表顺序从 0 数起。等这个 Event 的所有 Track 走完，Geant4 调到 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L62-L76">EndOfEventAction</a>，再把攒好的 <code>fNSteps</code> 和 <code>fEdep</code> 填进 <code>events</code> 并提交。哪怕全程一步没进 Shape2，同样走这里记下一行 0：</p>
 <pre>out-&gt;FillNtupleIColumn(B1Analysis::Events, 2, fNSteps);
 out-&gt;FillNtupleDColumn(B1Analysis::Events, 3, fEdep / MeV);
 out-&gt;AddNtupleRow(B1Analysis::Events);</pre>
-<p><code>EndOfRunAction</code> 再统一 <code>Write()</code> 和 <code>CloseFile()</code>。读回时，按 <code>(run_id, event_id)</code> 求和，与事件表逐行核对，不能按行号配对。</p>
-<h2>试着加一列</h2><p>想记录“每个事例有多少步真正沉积了能量”。让 <code>n_positive</code> 只在 <code>edep &gt; 0</code> 时加一，不删任何 Step。切换上方事例再试一次。</p>
+<p>读回核对时，两张表必须靠 <code>(run_id, event_id)</code> 关联，把 <code>steps</code> 按事例聚合后再去跟 <code>events</code> 比对，不能按行号对齐。</p>
+<h2>试着往 events 里加一列</h2><p>现在往 <code>events</code> 多加一列 <code>n_positive</code>，只数 Shape2 里 <code>edep &gt; 0</code> 的 Step，同时保留 <code>steps</code> 原有的零沉积行。按上面选中的事例填一个数试试，再切几个事例核对。</p>
 <form id="test"><label for="answer" id="prompt"></label><input type="number" id="answer" min="0" step="1" inputmode="numeric" required><button type="submit">核对</button></form>
 <p id="feedback" role="status"></p>
-<details><summary>自己改 C++：需要动哪几处？</summary><ol><li>在 <code>B1EventAction.hh</code> 声明一个整数成员，在每个事例开始清零。</li><li>在 <code>AddEdep</code> 内按本步沉积判断。不要给整个 <code>UserSteppingAction</code> 加提前返回，否则会改变原表的含义。</li><li>在 <code>events</code> 的 <code>FinishNtuple()</code> 前追加一个整数列；事件结束时，在提交行之前填第 4 列（从 0 数起）。</li><li>用逐步表按事件重数正沉积行；没有匹配行时补 0。检验所有事例，别只验 14。</li></ol></details>
-<p class="note">有疑问就把事例号和你算出的值发给我，我们沿着每条径迹查。</p></main>
-<footer><div class="band"><a href="../reference/recording.html">记录字段速查</a><a href="https://github.com/Nihilism-tag/geant4-b1#readme">源码与复现命令</a></div>
-<p>数据：Geant4 10.6.3，串行 QBBC，<code>macros/record.mac</code>，Run 0。页面只嵌入这批数据中的四个事例。另一个环境的同号事例可能不同。</p>
-<p>原始资料：<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Tracking · 能量变化与局部沉积</a>　<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager · Ntuples</a>　<a href="https://raw.githubusercontent.com/Geant4/geant4/v10.6.3/examples/basic/B1/src/B1SteppingAction.cc">原版 B1 计分</a>。在线手册可能比示例版本新。</p>
+<details><summary>改成 C++ 要动哪几处</summary><ol><li>在 <code>B1EventAction.hh</code> 声明整型成员（如 <code>G4int fNPositive = 0;</code>），在 <code>BeginOfEventAction</code> 里和 <code>fEdep</code>、<code>fNSteps</code> 一起清零。</li><li>在 <code>AddEdep</code> 里补一句 <code>if (edep &gt; 0.) ++fNPositive;</code>。别在 <code>UserSteppingAction</code> 开头提前 return，否则会把 <code>steps</code> 里的零沉积行也滤掉。</li><li>在 <code>B1RunAction.cc</code> 定义 <code>events</code> 的 <code>FinishNtuple()</code> 前追加 <code>n_positive</code>，并在 <code>EndOfEventAction</code> 提交行前填第 4 列（从 0 起算）。</li><li>跑完用 <code>steps</code> 按 <code>(run_id, event_id)</code> 重数 <code>edep_MeV &gt; 0</code> 的行数（无匹配步的事例补 0），拿全部 1,000 个 Event 逐个核对，别只看 Event 14。</li></ol></details>
+<p class="note">改代码或回读 ROOT 时遇到对不上的事例，把事件号和读出来的 Step 列表贴回对话里一起查。</p></main>
+<footer><div class="band"><a href="../reference/recording.html">ROOT 字段速查</a><a href="https://github.com/Nihilism-tag/geant4-b1#readme">仓库说明与运行命令</a></div>
+<p>页面里的 4 个事例截自 Geant4 10.6.3（串行、QBBC）运行 <code>macros/record.mac</code> 的 Run 0。换个版本或编译环境，同号事例的结果未必相同。</p>
+<p>参考资料：<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Geant4 Tracking 文档</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager 文档</a> · <a href="https://raw.githubusercontent.com/Geant4/geant4/v10.6.3/examples/basic/B1/src/B1SteppingAction.cc">原版 B1SteppingAction.cc</a>（在线手册通常偏新，接口签名以本机头文件为准）。</p>
 <details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
 Version 1.0, 28 June 2006
 
@@ -119,15 +119,15 @@ const current = () => events.find(x => x.id === Number($('event').value));
 const fmt = n => n.toFixed(6);
 let mode = 'all';
 const notes = {
-  14: {all:'γ 是 Track 1。Track 2 的 parent_id 为 1，初始动能正是 1.850385 MeV。四笔非零沉积都来自这个次级电子。试试“累加动能差”。',loss:'多算了 1.850385 MeV。先算了一次 γ 转给电子的能量，又算了一次电子在材料中释放的能量。',primary:'只保留 parent_id = 0 的初级 γ，就漏掉了电子的四笔沉积。这里划掉的行不参与求和。'},
-  124: {all:'γ 转出了 5.552327 MeV，电子在最后一条计分记录末仍有 4.409469 MeV 动能。Shape2 内只记了 1.142857 MeV。',loss:'求和甚至大于 6 MeV 的入射能量。电子获得的能量不能先记成局部沉积；它在这张表的最后一步结束时仍有动能。',primary:'γ 的局部沉积仍然为零。这次电子只贡献了一个计分步。'},
-  0: {all:'没有一步以 Shape2 为所在体积。steps 无行，但 events 有一行，步数和沉积能量都填零。'},
-  3: {all:'γ 在计分体中走了一步，步前、步后动能相同，局部沉积为零。它与 Event 0 的差别藏在 n_steps 里。'}
+  14: {all:'Track 1 是入射 γ，它在这一步丢掉的 1.850385 MeV 全部转给了次级电子 Track 2（parent_id = 1），真正把能量沉在材料里的是电子后面的四步。点一下「按 ΔKE 求和」，就能看到重复记账长什么样。',loss:'算出了 3.700770 MeV，刚好翻倍。γ 交给电子的 1.850385 MeV 被记了一遍，电子电离沉积的 1.850385 MeV 又被记了一遍。',primary:'划掉的都是次级粒子。只统计 parent_id = 0 的初级 γ，整件事例的沉积直接掉成 0。'},
+  124: {all:'这里 γ 一下转出 5.552327 MeV，次级电子在 Shape2 里只留了 1.142857 MeV，走完这步时还带着 4.409469 MeV 动能，剩下的能量没沉在这块体积里。',loss:'加出来 6.695184 MeV，比入射光子的 6 MeV 还多。既重复算了 γ 转给电子的能量，又把电子带走的动能错算成了沉积。',primary:'初级 γ 的 edep 依旧是 0，留在这里的 1.142857 MeV 全靠次级电子这一步。'},
+  0: {all:'全程没有一步落在 Shape2 内，steps 里查不到它。events 照样记了一行 0（n_steps = 0, edep_MeV = 0），保住总事例数这个分母。'},
+  3: {all:'入射 γ 带着 6 MeV 穿过了 Shape2，没发生作用，edep 也是 0。它和 Event 0 在能量上看不出差别，只能靠 n_steps = 1 把「经过但未沉积」和「压根没经过」拆开。'}
 };
 function render(){
   const e=current(), isLoss=mode==='loss';
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  $('count').textContent=`Run 0 · ${e.n} 个计分步`;
+  $('count').textContent=`Run 0 · Shape2 内 ${e.n} 个 Step`;
   $('loss').classList.toggle('active',isLoss); $('dep').classList.toggle('active',!isLoss);
   $('records').replaceChildren(); $('strip').replaceChildren(); let total=0;
   e.rows.forEach(([t,parent,n,pdg,k0,k1,d])=>{
@@ -143,10 +143,10 @@ function render(){
     const value=isLoss?diff:d; total+=value;
     if(value>0){const part=document.createElement('i');part.style.flex=String(value)+' 1 0%';if(pdg===22)part.className='loss';$('strip').append(part);}
   });
-  if(!e.n){const cell=$('records').insertRow().insertCell();cell.colSpan=5;cell.textContent='steps 表中没有这个事例的行。';}
+  if(!e.n){const cell=$('records').insertRow().insertCell();cell.colSpan=5;cell.textContent='steps 表里没有这个 Event 的记录，它全程没进过 Shape2。';}
   const ok=Math.abs(total-e.edep)<1e-12;
-  $('sum').textContent=`${ok?'一致':'不符'} · Σ ${fmt(total)}`;
-  $('truth').textContent=`events: ${fmt(e.edep)} MeV`;
+  $('sum').textContent=`${ok?'对得上':'对不上'} · Σ ${fmt(total)} MeV`;
+  $('truth').textContent=`events 表：${fmt(e.edep)} MeV`;
   $('result').classList.toggle('bad',!ok);
   $('why').textContent=notes[e.id][mode]||notes[e.id].all;
   $('prompt').textContent=`Event ${e.id} 的 n_positive =`;
@@ -158,7 +158,13 @@ $('test').onsubmit=ev=>{
   ev.preventDefault();const e=current();const expected=e.rows.filter(r=>r[6]>0).length;
   const correct=$('answer').valueAsNumber===expected;
   $('feedback').className=correct?'':'bad';
-  $('feedback').textContent=correct?`对。全部 ${e.n} 步中，只有 ${expected} 步的局部沉积大于零。`:'再看最右列。按步计数，不按粒子计数；零沉积不加一。';
+  $('feedback').textContent=!correct
+    ?'不太对，看最右边的 edep 列：按 Step 数、不算粒子数，edep 为 0 的行跳过。'
+    :e.n===0
+      ?`没错，Event ${e.id} 没进过 Shape2，n_positive 就是 0。`
+      :expected===0
+        ?`没错，虽然有 ${e.n} 个 Step，但 edep 全是 0，所以 n_positive 是 0。`
+        :`没错，${e.n} 个 Step 里只有这 ${expected} 步的 edep 大于 0。`;
 };
 render();
 </script></html>
