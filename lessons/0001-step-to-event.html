@@ -1,53 +1,972 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第一课 · Step、Pre/Post 状态与 ROOT 记录</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 01 · Geant4 B1 Step / Pre-Post / ROOT 交互工作台</title>
 <style>
-*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:880px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}td.proc{text-align:left;font-size:.86em;font-weight:400;color:var(--ink);line-height:1.3}td.proc small{display:block;font-size:.82em;color:var(--muted)}td.depcol{font-weight:bold;color:var(--teal)}td:last-child{font-weight:400;color:var(--ink)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+:root {
+  --bg: #f6f5f0;
+  --panel: #ffffff;
+  --panel-sub: #efece5;
+  --panel-hover: #f3f1eb;
+  --ink: #161e24;
+  --muted: #5a666e;
+  --border: #dcd9ce;
+  --border-strong: #b8b4a7;
+  --accent: #0e7490;
+  --accent-soft: rgba(14, 116, 144, 0.11);
+  --gamma: #c2591a;
+  --gamma-soft: rgba(194, 89, 26, 0.13);
+  --pos: #be123c;
+  --pos-soft: rgba(190, 18, 60, 0.13);
+  --ok: #0f766e;
+  --ok-soft: rgba(15, 118, 110, 0.11);
+  --err: #b91c1c;
+  --err-soft: rgba(185, 28, 28, 0.10);
+  --shape-fill: #e8ece9;
+  --shape-stroke: #637571;
+  --grid-line: #e4e2da;
+  --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", Charter, Georgia, serif;
+}
+[data-theme="dark"] {
+  --bg: #0f1317;
+  --panel: #161c21;
+  --panel-sub: #1d252c;
+  --panel-hover: #212a32;
+  --ink: #e5ecf0;
+  --muted: #8ea0ac;
+  --border: #28333d;
+  --border-strong: #3e4e5c;
+  --accent: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --gamma: #f59e0b;
+  --gamma-soft: rgba(245, 158, 11, 0.16);
+  --pos: #fb7185;
+  --pos-soft: rgba(251, 113, 133, 0.16);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --err: #f87171;
+  --err-soft: rgba(248, 113, 113, 0.15);
+  --shape-fill: #1b242c;
+  --shape-stroke: #566d7d;
+  --grid-line: #222c35;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+code {
+  font-size: 0.88em;
+  background: var(--panel-sub);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--panel-sub);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Sticky utility bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 28px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--ink);
+}
+.brand-dot {
+  width: 8px; height: 8px; border-radius: 2px;
+  background: var(--accent); display: inline-block;
+}
+.brand span.sub { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.nav-links a, .btn-ghost {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 5px 9px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.nav-links a:hover, .btn-ghost:hover {
+  color: var(--ink);
+  background: var(--panel-sub);
+  text-decoration: none;
+}
+.btn-ghost {
+  border-color: var(--border);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+/* Main container */
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px clamp(14px, 3vw, 28px) 64px;
+}
+.intro {
+  max-width: 78ch;
+  margin-bottom: 20px;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(24px, 3.3vw, 34px);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+}
+h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.32rem;
+  line-height: 1.35;
+  margin: 34px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+h3 {
+  font-size: 0.94rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+p { margin: 0.55em 0; }
+.lead { color: var(--muted); font-size: 0.96rem; margin: 0; }
+.muted { color: var(--muted); font-size: 0.84rem; }
+
+/* Panels & controls */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--panel);
+}
+.panel-title {
+  font-size: 0.8rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.panel-body { padding: 14px; }
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 0.78rem;
+  font-family: var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { color: var(--ink); background: var(--panel-hover); }
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+  font-weight: 600;
+}
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--gamma);
+  outline-offset: 2px;
+}
+
+/* Event ribbon */
+.event-ribbon {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ev-pill {
+  text-align: left;
+  padding: 9px 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--sans);
+  transition: border-color 0.12s, background 0.12s;
+  min-height: 44px;
+}
+.ev-pill:hover { border-color: var(--border-strong); background: var(--panel-hover); }
+.ev-pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--panel);
+}
+.ev-pill .ev-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.ev-pill .ev-top .k {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.ev-pill .ev-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Workbench grid */
+.workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+.workbench-grid > .panel {
+  display: flex;
+  flex-direction: column;
+}
+.workbench-grid > .panel > .svg-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Geometry canvas */
+.svg-wrap { position: relative; width: 100%; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  align-items: center;
+  justify-content: space-between;
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lg { display: inline-flex; align-items: center; gap: 5px; }
+.lg i { display: inline-block; width: 16px; height: 2px; }
+.lg i.g { border-top: 2px dashed var(--gamma); height: 0; }
+.lg i.e { background: var(--accent); }
+.lg i.p { background: var(--pos); }
+.replay-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.replay-bar button {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 3px 8px;
+  min-height: 28px;
+  font-size: 0.76rem;
+  font-family: var(--mono);
+  cursor: pointer;
+}
+.replay-bar button:hover { background: var(--panel-hover); }
+.replay-bar span { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); min-width: 72px; text-align: center; }
+
+/* Accounting box */
+.verdict-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+}
+.verdict-main {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ok);
+}
+.verdict-main.bad { color: var(--err); }
+.verdict-truth {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.pill-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  margin-left: 6px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.pill-badge.bad { background: var(--err-soft); color: var(--err); }
+.strip {
+  height: 9px;
+  display: flex;
+  gap: 1px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--panel-sub);
+  margin: 6px 0 10px;
+}
+.strip i { min-width: 0; transition: flex 0.15s; }
+.strip i.g { background: var(--gamma); }
+.strip i.e { background: var(--accent); }
+.strip i.p { background: var(--pos); }
+#why {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--ink);
+  min-height: 4.5em;
+}
+
+/* Data tables */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+th, td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--panel-sub);
+  font-family: var(--mono);
+}
+td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+th.l, td.l { text-align: left; }
+td.prose { font-family: var(--sans); white-space: normal; text-align: left; }
+tbody tr { transition: background 0.08s; }
+tbody tr.step-row { cursor: pointer; }
+tbody tr.step-row:hover, tbody tr.step-row.hl { background: var(--accent-soft); }
+tbody tr.dim td { color: var(--muted); text-decoration: line-through; opacity: 0.62; }
+tbody tr.unseen td { opacity: 0.25; }
+td.active-col, th.active-col { background: var(--ok-soft); }
+tbody tr.dim td.active-col { background: var(--err-soft); }
+.sp-g { color: var(--gamma); font-weight: 700; }
+.sp-e { color: var(--accent); font-weight: 700; }
+.sp-p { color: var(--pos); font-weight: 700; }
+.edep-v { font-weight: 700; color: var(--ok); }
+.sub-tag { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+
+/* Vector snapshot */
+.vec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vec-scalar {
+  padding: 8px 10px;
+  background: var(--panel-sub);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: var(--mono);
+}
+.vec-scalar span { display: block; font-size: 0.72rem; color: var(--muted); }
+.vec-scalar strong { font-size: 0.94rem; color: var(--ink); }
+.vec-list {
+  display: grid;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.vec-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 10px;
+  padding: 5px 8px;
+  background: var(--panel-sub);
+  border-radius: 4px;
+  align-items: baseline;
+}
+.vec-row .vn { color: var(--accent); font-weight: 600; }
+.vec-row .vv { color: var(--ink); overflow-x: auto; white-space: nowrap; }
+
+/* 2-col stats & code inspector */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.acc-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 10px 0 6px;
+  gap: 1px;
+}
+.acc-bar span { display: block; }
+.acc-labels {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.hbar-list { display: grid; gap: 7px; }
+.hbar {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 126px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.79rem;
+}
+.hbar .lbl { font-family: var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar .track { height: 10px; background: var(--panel-sub); border-radius: 2px; overflow: hidden; }
+.hbar .fill { height: 100%; border-radius: 2px; }
+.hbar .val { font-family: var(--mono); text-align: right; color: var(--muted); white-space: nowrap; }
+
+/* Code tabs */
+.code-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  background: var(--panel-sub);
+}
+.code-tabs button {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  padding: 9px 14px;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.code-tabs button:hover { color: var(--ink); }
+.code-tabs button[aria-selected="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.code-pane { padding: 14px; }
+.code-pane-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+/* Lab & Roadmap */
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.stage {
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.stage.current { border-color: var(--accent); }
+.stage .num {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.stage.current .num { color: var(--accent); }
+.stage p { font-size: 0.82rem; color: var(--muted); margin: 4px 0 0; }
+.cmd-box {
+  position: relative;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+
+/* Tooltip */
+.tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--panel);
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  max-width: 290px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  display: none;
+}
+
+/* Footer */
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+footer details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+/* Reference filter bar */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.filter-bar input {
+  flex: 1 1 220px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 960px) {
+  .workbench-grid, .two-col { grid-template-columns: 1fr; }
+  .event-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .event-ribbon, .roadmap { grid-template-columns: 1fr; }
+  .hbar { grid-template-columns: 88px minmax(0, 1fr) 108px; font-size: 0.73rem; }
+  .vec-row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  .topbar, .seg, .replay-bar, .copy-btn, .filter-bar, .tip { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .panel { break-inside: avoid; border-color: #bbb; }
+  .workbench-grid, .two-col { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
 </style>
-<header><span>B1 / 01 · Step · Pre/Post · ROOT</span><a href="#arch">架构与代码 ↓</a></header>
-<main><h1>光子丢了 1.85 MeV，edep 却是 0</h1>
-<p>看 Event 14 的第一行：入射 γ 从前表面（<code>z = 40.00 mm</code>）进 Shape2，飞到 <code>71.63 mm</code> 发生康普顿散射（<code>compt</code>），动能掉了 1.850385 MeV，<code>edep</code> 一栏却是 0。这笔能量转给了同时产生在 <code>71.63 mm</code> 的次级电子（Track 2，<code>creator = compt</code>），后面四步 <code>eIoni</code> 才真正把它沉在材料里。</p>
-<p class="note">数据截自本仓库的 B1 串行模拟（1,000 个 6 MeV γ，Shape2 沿 z 占 40–100 mm）。凡是 <code>PreStepPoint</code> 落在 Shape2 内的 Step 都会写进 ROOT，次级粒子和 <code>edep = 0</code> 的步都留着。</p>
-<section aria-label="Step 对账与常见误操作">
-<div class="band"><label>切换事例　<select id="event"><option value="14">Event 14（康普顿全吸收）</option><option value="124">Event 124（电子穿出 + Transportation 坑）</option><option value="3">Event 3（穿过未作用）</option><option value="0">Event 0（未进入 Shape2）</option></select></label><small id="count"></small></div>
-<nav aria-label="求和规则"><button data-mode="all" aria-pressed="true">按 edep 求和</button><button data-mode="loss" aria-pressed="false">按 ΔKE 求和</button><button data-mode="primary" aria-pressed="false">只算初级粒子</button><button data-mode="notrans" aria-pressed="false">跳过 Transportation</button></nav>
-<p class="note">能量单位 MeV，位置单位 mm。第一列是「粒子 TrackID.StepNo（产生过程）」，StepNo 自 Track 产生起递增，进 Shape2 不会归零。</p>
-<div class="wrap"><table><thead><tr><th>Track.Step</th><th>z 前→后</th><th>K 前→后</th><th id="loss">ΔKE</th><th id="dep">edep</th><th style="text-align:left">过程 / Pre→Post</th></tr></thead><tbody id="records"></tbody></table></div>
-<div class="result" id="result" aria-live="polite"><output id="sum"></output><span class="num" id="truth"></span></div>
-<div class="strip" id="strip" aria-hidden="true"></div>
-<p id="why" aria-live="polite"></p>
-<small>色条按当前求和中各步的占比切分，棕色是 γ，绿色是电子，每次切换按原始双精度重算。</small>
-</section>
-<p>除了 Event 14 的重复记账，更值得切过去看的是 <strong>Event 124</strong>。次级电子在 <code>z = 96.15 mm</code> 产生，跑完最后 3.85 mm 直接从后表面（<code>100.00 mm</code>）穿出 Shape2，所以 <code>PostStepPoint</code> 报出的限步过程是 <code>Transportation</code>（<code>GeomBnd</code>），但它沿途连续电离还是留了 1.142857 MeV。点一下「跳过 Transportation」就能看到，过滤掉 <code>Transportation</code> 会把薄层穿越步的能量沉积直接砍光，写硅条探测器记录时这个坑极常见。</p>
-<p>再对照 Event 0 和 Event 3，两者总沉积都是 0，但前者压根没碰着 Shape2，后者是 γ 从 40 mm 穿到 100 mm 没发生作用。在 <code>SteppingAction</code> 开头顺手写 <code>if (edep == 0.) return;</code> 会把这两类混在一起，几何接受度和粒子入射/出射点分布立刻全丢。</p>
-<h2 id="arch">先看大图：Geant4 三种记录路子与两种 TTree 形态</h2>
-<p>把记录代码塞进 <code>UserSteppingAction</code> 只是 B1 的入门写法，全几何每一步都会进同一个回调，探测器一多就会变成大段 <code>if-else</code>。实际实验代码（包括 DarkSHINE DSimu）主要按下面三种方式分工：</p>
-<ol><li><code>SteppingAction</code>（本仓库当前阶段）：直接筛逻辑体写数据，代码最少，用来摸清 <code>G4Step</code> / <code>PreStepPoint</code> / <code>PostStepPoint</code> 和 ROOT I/O 最顺手。</li>
-<li><code>SensitiveDetector + Hit + HitsCollection</code>（生产主力）：把 <code>G4VSensitiveDetector</code> 挂到敏感逻辑体上，步进阶段只管封装 <code>G4VHit</code>，Event 结束时在 <code>EventAction</code> 里从 <code>G4HCofThisEvent</code> 统一落盘，几何与读出完全解耦。</li>
-<li><code>MultiFunctionalDetector / PrimitiveScorer</code>：Geant4 自带的网格和剂量计分器，适合快速出剂量、通量统计，不适合保留逐径迹微观信息。</li></ol>
-<p>落到 ROOT 结构上，本例同时写了两种常见形态方便对照。<code>events</code> 是 HEP 分析最常用的<strong>单树 + <code>std::vector</code> 分支</strong>，1 entry 对应 1 个 Event，<code>events.GetEntry(14)</code> 一次就能拿到该事例全部 <code>step_pre_x/y/z</code>、<code>step_pre_t</code> 和 <code>step_edep</code>，不用扫描全表 join。<code>steps</code> 则是平铺表，顺带补上 <code>G4RootAnalysisManager</code> 没法写成 <code>vector&lt;string&gt;</code> 的过程名 <code>process</code> 和 <code>creator</code>，并用 <code>check.py</code> 对两棵树逐元素互验。</p>
-<h2>代码改在哪些位置，以及列号防错</h2>
-<ol><li><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/include/B1Analysis.hh#L13-L70">B1Analysis.hh</a> 把表号、列号全部定义成 <code>enum</code>（<code>EventCol</code>、<code>StepCol</code>），并放了绑定到 <code>events</code> 的 <code>EventStepVectors</code> 缓冲区。在 <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L72-L111">B1RunAction 构造函数</a> 里建表时，每一列都用 <code>B1Analysis::Check</code> 核对返回索引是否等于 enum，以后插列漏改一边会直接报错，不会静默写错位数据。</li>
-<li>每个 Event 开始时，<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L55-L60">BeginOfEventAction</a> 把 <code>fEdep</code>、<code>fNSteps</code> 和所有 <code>std::vector</code> 缓冲区一并清空。<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L75-L122">UserSteppingAction</a> 确认 <code>PreStepPoint</code> 在 Shape2 内后，取出 <code>Pre</code>/<code>Post</code> 坐标、时间、状态码、过程名和产生过程，先调 <code>RecordStep()</code> 塞进事件缓冲区，再写一行 <code>steps</code>：</li></ol>
-<pre>const auto* pre  = step-&gt;GetPreStepPoint();
-const auto* post = step-&gt;GetPostStepPoint();
-const auto* proc = post-&gt;GetProcessDefinedStep();
-fEventAction-&gt;RecordStep(trackId, parentId, pdg, prePosMm, preTimeNs, edepStep);
-out-&gt;FillNtupleDColumn(id, B1Analysis::kStEdepMeV, edepStep / MeV);
-out-&gt;FillNtupleSColumn(id, B1Analysis::kStProcess, proc ? proc-&gt;GetProcessName() : "none");
-out-&gt;AddNtupleRow(id);</pre>
-<p>等当前 Event 的所有 Track 走完，<a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L82-L95">EndOfEventAction</a> 填好 4 个标量列并调用 <code>AddNtupleRow(B1Analysis::Events)</code>，绑定的 8 个 <code>std::vector</code> 分支会自动跟着落盘。哪怕这个 Event 一步没进 Shape2，同样会写下一行 0 和空 vector。</p>
-<h2>动手实操（增量编译 + PyROOT 实读）</h2>
-<p>不用对着网页猜数字，直接跑脚本看真数据。<code>scripts/run-docker.sh</code> 把编译目录缓存在本地 <code>build-docker/</code>，改完 C++ 重编只要一两秒：</p>
-<pre>./scripts/run-docker.sh --explore --show 14
-./scripts/run-docker.sh --explore --show 124</pre>
-<p>跑完可以在 1,000 个事例的汇总里直接看到几个关键数字：几何接受度 55.3%，全样本总沉积 422.45 MeV，把所有步的 <code>Pre-KE - Post-KE</code> 粗暴加起来则是 881.51 MeV（高估 2.09 倍）。</p>
-<ol><li>在 <code>B1Analysis.hh</code> 的 <code>StepCol</code> 末尾加一列 <code>kStNonIonMeV</code>，记录 <code>step-&gt;GetNonIonizingEnergyDeposit() / MeV</code>（区分电离沉积与晶格非电离损伤），在 <code>B1RunAction.cc</code> 和 <code>B1SteppingAction.cc</code> 接上，跑增量编译确认 <code>check.py</code> 通过，顺便试试故意把列序写错看断言会不会立刻拦住。</li>
-<li>写一段 PyROOT 脚本读 <code>out/b1_run0.root</code>，用 <code>pre_status == 1</code>（<code>fGeomBoundary</code>，进入 Shape2）和 <code>post_status == 1</code>（穿出 Shape2）分别统计进出的电子和光子数，并打印 Event 124 电子穿出后表面时的 <code>(post_x_mm, post_y_mm, post_z_mm)</code>。</li>
-<li>当前只录 Shape2 内的步，一旦次级粒子在 Shape2 外面诞生，<code>parent_id</code> 指向的母粒子就不在表里。下一步接入 <code>G4UserTrackingAction</code> + <code>G4VUserTrackInformation</code> 做祖先 ID 透传，再把 <code>SteppingAction</code> 重构成 <code>SensitiveDetector</code> + <code>Hit</code>。</li></ol>
-<p class="note">改代码或读 ROOT 时遇到对不上的现象，把输出和事例号丢回对话里，顺着步进记录查。</p></main>
-<footer><div class="band"><a href="../reference/recording.html">字段与 Pre/Post 速查</a><a href="https://github.com/Nihilism-tag/geant4-b1#readme">仓库说明与路线</a></div>
-<p>页面里的 4 个事例截自 Geant4 10.6.3（串行、QBBC）运行 <code>macros/record.mac</code> 的 Run 0。换版本或编译环境，同号事例结果未必一致。</p>
-<p>参考资料：<a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Geant4 Tracking 文档</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager 文档</a> · <a href="https://raw.githubusercontent.com/Geant4/geant4/v10.6.3/examples/basic/B1/src/B1SteppingAction.cc">原版 B1SteppingAction.cc</a>（在线手册通常偏新，接口签名以本机头文件为准）。</p>
-<details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <i class="brand-dot"></i>
+      <span>GEANT4 B1 · LAB 01</span>
+      <span class="sub">Step / Pre-Post / ROOT</span>
+    </div>
+    <nav class="nav-links" aria-label="页内导航">
+      <a href="#workbench">事件工作台</a>
+      <a href="#run-stats">全样本统计</a>
+      <a href="#arch">架构与代码</a>
+      <a href="#lab">本地实操</a>
+      <a href="../reference/recording.html">字段速查 ↗</a>
+      <button type="button" class="btn-ghost" id="themeBtn" aria-label="切换明暗主题">暗色面板</button>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="intro">
+    <h1>从 Step 到 Event：用真数据把 Geant4 记账看透</h1>
+    <p class="lead">下面全部数据来自本仓库 <code>out/b1_run0.root</code>（Geant4 10.6.3 串行、QBBC、1,000 个 6 MeV γ 打向梯形骨模 Shape2）。切事例、点任意 Step 或径迹节点，可以在几何切片、粒子家谱、平铺 <code>steps</code> 表和事件级 <code>std::vector</code> 分支之间联动对照。</p>
+  </div>
+
+  <!-- 1. EVENT WORKBENCH -->
+  <section id="workbench" aria-label="交互式事件与记账工作台">
+    <div class="event-ribbon" id="eventRibbon" role="group" aria-label="选择典型事例"></div>
+
+    <div class="workbench-grid">
+      <!-- Left: Real Shape2 geometry cross-section -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title" id="geoTitle">Shape2 截面 · Z–X 俯视</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <div class="seg" role="group" aria-label="投影平面">
+              <button type="button" data-proj="zx" aria-pressed="true">Z–X</button>
+              <button type="button" data-proj="zy" aria-pressed="false">Z–Y 梯形</button>
+            </div>
+            <div class="seg" role="group" aria-label="视图缩放">
+              <button type="button" data-zoom="full" aria-pressed="true">全貌</button>
+              <button type="button" data-zoom="vertex" aria-pressed="false">放大作用区</button>
+            </div>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="geoSvg" viewBox="0 0 640 336" role="img" aria-label="Shape2 几何截面与粒子步进轨迹"></svg>
+        </div>
+        <div class="legend-bar">
+          <div class="legend-items">
+            <span class="lg"><i class="g"></i>γ (22)</span>
+            <span class="lg"><i class="e"></i>e⁻ (11)</span>
+            <span class="lg"><i class="p"></i>e⁺ (−11)</span>
+            <span>◆ GeomBnd</span>
+            <span>○ PostStep</span>
+            <span>◎ AtRest</span>
+          </div>
+          <div class="replay-bar" aria-label="按 Geant4 执行顺序逐步回放">
+            <button type="button" id="stepPrev" title="上一步">◀</button>
+            <button type="button" id="stepPlay" title="自动回放">▶ 回放</button>
+            <button type="button" id="stepAll" title="显示全部">全部</button>
+            <span id="stepStatus">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Genealogy + Accounting -->
+      <div class="right-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">粒子家谱（parent_id → track_id）</span>
+            <span class="muted mono" id="treeMeta"></span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="treeSvg" viewBox="0 0 430 162" role="img" aria-label="当前事例的粒子母子家谱树"></svg>
+          </div>
+        </div>
+
+        <div class="panel" style="flex:1">
+          <div class="panel-head">
+            <span class="panel-title">能量对账 &amp; 常见误操作模拟</span>
+          </div>
+          <div class="panel-body">
+            <div class="seg" role="group" aria-label="选择求和规则" style="width:100%;display:grid;grid-template-columns:repeat(2,1fr)">
+              <button type="button" data-mode="all" aria-pressed="true">按 edep 求和</button>
+              <button type="button" data-mode="loss" aria-pressed="false">按 ΔKE 求和</button>
+              <button type="button" data-mode="primary" aria-pressed="false">只算初级粒子</button>
+              <button type="button" data-mode="notrans" aria-pressed="false">跳过 Transportation</button>
+            </div>
+            <div class="verdict-row" aria-live="polite">
+              <div><span class="verdict-main" id="sumOut"></span><span class="pill-badge" id="sumBadge"></span></div>
+              <span class="verdict-truth" id="truthOut"></span>
+            </div>
+            <div class="strip" id="edepStrip" aria-hidden="true"></div>
+            <p id="why" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom synchronized data pane: Flat steps vs Event vector snapshot -->
+    <div class="panel">
+      <div class="panel-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="panel-title">ROOT 落盘对照</span>
+          <div class="seg" role="group" aria-label="切换 TTree 视角">
+            <button type="button" data-view="steps" aria-pressed="true">steps 平铺表（逐 Step）</button>
+            <button type="button" data-view="vector" aria-pressed="false">events.GetEntry(id) 向量快照</button>
+          </div>
+        </div>
+        <span class="muted mono" id="tableCount"></span>
+      </div>
+
+      <div id="paneSteps" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="l">Track.Step / creator</th>
+              <th>z (mm)</th>
+              <th>t (ns)</th>
+              <th>K 前→后 (MeV)</th>
+              <th id="thLoss">ΔKE</th>
+              <th id="thDep">edep</th>
+              <th class="l">过程 / Pre→Post</th>
+            </tr>
+          </thead>
+          <tbody id="stepBody"></tbody>
+        </table>
+      </div>
+
+      <div id="paneVector" class="panel-body" hidden>
+        <p class="muted" style="margin:0 0 10px">高能物理分析里，直接 <code>events.GetEntry(id)</code> O(1) 读出整件事例的 <code>std::vector</code> 分支，比扫整棵 <code>steps</code> 树再手动 join 快得多；平铺 <code>steps</code> 表主要补足 <code>G4RootAnalysisManager</code> 没法写成 <code>vector&lt;string&gt;</code> 的过程名。</p>
+        <div class="vec-grid" id="vecScalars"></div>
+        <div class="vec-list" id="vecArrays"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FULL 1,000-EVENT RUN STATS -->
+  <h2 id="run-stats">1,000 事例全样本：能谱、误差放大与过程分布</h2>
+  <p class="muted">以下图表全部取自 <code>out/b1_run0.root</code> 完整 1,000 个 6 MeV γ 事例（1,963 个 Shape2 Step），不是手填示意图。</p>
+
+  <div class="two-col" style="margin-top:12px">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Shape2 正沉积能谱（n = 164，0.25 MeV/bin）</span>
+        <span class="muted mono">双逃逸峰 ≈ 4.98 MeV</span>
+      </div>
+      <div class="panel-body">
+        <div class="svg-wrap">
+          <svg id="histSvg" viewBox="0 0 520 210" role="img" aria-label="164 个正沉积事例的能谱直方图"></svg>
+        </div>
+        <div class="acc-bar" aria-label="1000 事例三分类占比">
+          <span style="flex:447;background:var(--border-strong)" title="未进 Shape2: 447"></span>
+          <span style="flex:389;background:var(--gamma)" title="穿过但零沉积: 389"></span>
+          <span style="flex:164;background:var(--accent)" title="正沉积: 164"></span>
+        </div>
+        <div class="acc-labels">
+          <span>未进 Shape2：447 (44.7%)</span>
+          <span>穿过零沉积：389 (38.9%)</span>
+          <span>正沉积：164 (16.4%)</span>
+        </div>
+        <p class="muted" style="margin-top:8px">全样本均值 <strong>0.422 MeV</strong>（分母 1,000），只算正沉积均值会跳到 <strong>2.576 MeV</strong>（分母 164）。丢掉零事例等于悄悄改写了统计分母。</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">记账规则全样本总沉积对比 &amp; PostStep 过程计数</span>
+      </div>
+      <div class="panel-body">
+        <div class="hbar-list" id="ruleBars"></div>
+        <div style="height:1px;background:var(--border);margin:14px 0"></div>
+        <div class="hbar-list" id="procBars"></div>
+        <p class="muted" style="margin-top:10px">在 60 mm 厚的 Shape2 里，跳过 <code>Transportation</code> 漏掉 10.92 MeV（2.6%）；换成 150–300 μm 厚的硅微条传感器，几乎每条穿层径迹的步都撞边界，漏掉的会是绝大部分信号。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ARCHITECTURE & CODE INSPECTOR -->
+  <h2 id="arch">Geant4 三种记录架构与本仓库代码对照</h2>
+  <p class="muted">把记录写在 <code>UserSteppingAction</code> 只是第一阶段的过渡写法，用来摸清 <code>Pre/PostStepPoint</code> 与 <code>G4RootAnalysisManager</code>；生产级探测器模拟（包括 DarkSHINE DSimu）会把敏感体积和读出解耦。</p>
+
+  <div class="panel" style="margin:12px 0 14px">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l">记录架构</th>
+            <th class="l">触发机制</th>
+            <th class="l">优势与代价</th>
+            <th class="l">适用场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="l"><code>UserSteppingAction</code></td>
+            <td class="prose">全几何每一步都进同一个回调，手动 <code>if (vol != target)</code></td>
+            <td class="prose">改动最少；探测器一多立刻变成大段 <code>if-else</code>，逻辑强耦合</td>
+            <td class="prose">当前 B1 阶段、快速诊断单一体积行为</td>
+          </tr>
+          <tr>
+            <td class="l"><code>G4VSensitiveDetector</code> + <code>G4VHit</code></td>
+            <td class="prose">直接绑定到敏感逻辑体，仅敏感区触发 <code>ProcessHits()</code></td>
+            <td class="prose">几何与读出彻底解耦，Event 末从 <code>G4HCofThisEvent</code> 统一落盘</td>
+            <td class="prose">真实实验主力（DarkSHINE 硅条 tracker、量能器）</td>
+          </tr>
+          <tr>
+            <td class="l"><code>G4MultiFunctionalDetector</code></td>
+            <td class="prose">挂载 Geant4 内置 <code>G4VPrimitiveScorer</code></td>
+            <td class="prose">零手写统计代码，但粒度粗，难保留逐径迹/次级家谱</td>
+            <td class="prose">医学物理剂量分布、屏蔽通量快速评估</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="code-tabs" role="tablist" aria-label="源码关键片段">
+      <button type="button" role="tab" data-code="analysis" aria-selected="true">B1Analysis.hh</button>
+      <button type="button" role="tab" data-code="run" aria-selected="false">B1RunAction.cc</button>
+      <button type="button" role="tab" data-code="event" aria-selected="false">B1EventAction.cc</button>
+      <button type="button" role="tab" data-code="step" aria-selected="false">B1SteppingAction.cc</button>
+    </div>
+    <div class="code-pane">
+      <div class="code-pane-head">
+        <span id="codeNote"></span>
+        <a id="codeLink" href="#" target="_blank" rel="noopener" class="mono" style="font-size:0.78rem">GitHub 原行 ↗</a>
+      </div>
+      <pre><code id="codeBlock"></code></pre>
+    </div>
+  </div>
+
+  <!-- 4. HANDS-ON LAB & ROADMAP -->
+  <h2 id="lab">本地增量实操与四步路线</h2>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">一键增量编译 + PyROOT 探索</span></div>
+      <div class="panel-body">
+        <p class="muted" style="margin-top:0"><code>scripts/run-docker.sh</code> 把编译目录缓存在本地 <code>build-docker/</code>，改完 C++ 重跑只需 1–2 秒。</p>
+        <div class="cmd-box">
+          <button type="button" class="copy-btn" data-copy="cd ~/Documents/geant4-b1&#10;./scripts/run-docker.sh --explore --show 40">复制</button>
+          <pre><code>cd ~/Documents/geant4-b1
+./scripts/run-docker.sh --explore --show 40</code></pre>
+        </div>
+        <div class="cmd-box" style="margin-top:8px">
+          <button type="button" class="copy-btn" data-copy="git diff b1-original..main -- B1/src B1/include">复制</button>
+          <pre><code>git diff b1-original..main -- B1/src B1/include</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">两道直接改代码的小任务</span></div>
+      <div class="panel-body">
+        <ol style="margin:0;padding-left:1.25rem;font-size:0.86rem">
+          <li style="margin-bottom:8px"><strong>加一列非电离沉积（体验 enum 防错）：</strong>在 <code>B1Analysis.hh</code> 的 <code>StepCol</code> 末尾追加 <code>kStNonIonMeV</code>，记录 <code>step-&gt;GetNonIonizingEnergyDeposit() / MeV</code>。先故意写错建表顺序看 <code>B1Analysis::Check</code> 如何拦截，再修好增量编译通过。</li>
+          <li><strong>用 <code>fGeomBoundary</code> 抓穿出坐标：</strong>写一段 PyROOT 脚本读 <code>out/b1_run0.root</code>，按 <code>pre_status == 1</code> 和 <code>post_status == 1</code> 统计进出 Shape2 的 γ/e⁻/e⁺ 数，并核对 Event 124 电子穿出后表面的 <code>(post_x, post_y, post_z)</code>。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="roadmap" aria-label="四步学习路线">
+    <div class="stage current">
+      <div class="num">STEP 01 · 当前</div>
+      <h3>Step / Pre-Post / Vector</h3>
+      <p>搞清 Pre/Post 边界、过程名、<code>edep ≠ ΔKE</code> 与事件级 vector 分支。</p>
+    </div>
+    <div class="stage">
+      <div class="num">STEP 02 · 下一步</div>
+      <h3>TrackingAction 家谱透传</h3>
+      <p>用 <code>G4VUserTrackInformation</code> 把主粒子/祖先 ID 透传进敏感区，解决跨体积断链。</p>
+    </div>
+    <div class="stage">
+      <div class="num">STEP 03</div>
+      <h3>SensitiveDetector &amp; Hit</h3>
+      <p>把 B1 从 <code>SteppingAction</code> 重构成 SD + <code>G4VHit</code> + <code>G4THitsCollection</code>。</p>
+    </div>
+    <div class="stage">
+      <div class="num">STEP 04</div>
+      <h3>DarkSHINE DSimu 对照</h3>
+      <p>直接拆实际硅条 tracker 模拟里的 SD、Hit、MCParticle 与 ROOT 落盘实现。</p>
+    </div>
+  </div>
+
+  <footer>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div>
+        <a href="../reference/recording.html">ROOT 字段与 Pre/Post 速查</a> ·
+        <a href="https://github.com/Nihilism-tag/geant4-b1" target="_blank" rel="noopener">GitHub 仓库</a> ·
+        <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html" target="_blank" rel="noopener">Geant4 Tracking 文档</a> ·
+        <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html" target="_blank" rel="noopener">Analysis Manager 文档</a>
+      </div>
+      <span class="mono">Geant4 10.6.3 · ROOT 6.26/14 · 离线单文件</span>
+    </div>
+    <p style="margin:4px 0">改代码或读 ROOT 时遇到对不上的事例，直接把事件号和输出丢回对话里一起查。按键 <code>1</code>–<code>5</code> 可快速切换事例。</p>
+    <details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
 Version 1.0, 28 June 2006
 
 Copyright (c) Copyright Holders of the Geant4 Collaboration, 1994-2006.
@@ -119,82 +1038,752 @@ license is subject to the following conditions:
 8. This license  shall terminate with immediate effect and without notice if
    you  fail  to  comply with any  of  the terms of this license,  or if you
    institute litigation against any Member or Copyright Holder of the Geant4
-   Collaboration with regard to this software.</pre></details></footer>
+   Collaboration with regard to this software.</pre></details>
+  </footer>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
 <script>
-const events = [{"id":14,"edep":1.8503851451780928,"n":6,"rows":[[1,0,2,22,40.0,71.63,0.634,6.0,4.149614854821907,0.0,1,4,"compt","primary"],[1,0,3,22,71.63,100.0,0.739,4.149614854821907,4.149614854821907,0.0,4,1,"Transportation","primary"],[2,1,1,11,71.63,73.41,0.739,1.8503851451780928,1.0099652424733765,0.8404199027047163,7,3,"eIoni","compt"],[2,1,2,11,73.41,74.2,0.746,1.0099652424733765,0.5327889382203417,0.47717630425303487,3,3,"eIoni","compt"],[2,1,3,11,74.2,74.33,0.75,0.5327889382203417,0.1281506869581167,0.40463825126222497,3,3,"eIoni","compt"],[2,1,4,11,74.33,74.38,0.753,0.1281506869581167,0.0,0.1281506869581167,3,3,"eIoni","compt"]]},{"id":124,"edep":1.1428572775901313,"n":3,"rows":[[1,0,2,22,40.0,96.15,0.634,6.0,0.44767348080920966,0.0,1,4,"compt","primary"],[1,0,3,22,96.15,89.76,0.821,0.44767348080920966,0.44767348080920966,0.0,4,1,"Transportation","primary"],[2,1,1,11,96.15,100.0,0.821,5.552326519190791,4.409469241600659,1.1428572775901313,7,1,"Transportation","compt"]]},{"id":0,"edep":0.0,"n":0,"rows":[]},{"id":3,"edep":0.0,"n":1,"rows":[[1,0,2,22,40.0,100.0,0.634,6.0,6.0,0.0,1,1,"Transportation","primary"]]}];
+const DATA = {"summary":{"n_events":1000,"n_steps":1963,"counts":{"no_step":447,"zero_edep":389,"pos":164},"edep_hist":[37,13,4,1,6,2,3,9,6,3,2,5,6,1,5,6,4,7,5,8,9,11,7,4],"sum_edep":422.450292,"sum_dke":881.505827,"sum_notrans":411.526106,"sum_primary":0.010727,"procs":[["eIoni",810],["Transportation",610],["compt",304],["msc",106],["phot",48],["eBrem",46],["conv",16],["annihil",14]],"creators":[["compt",770],["primary",688],["eBrem",169],["conv",141],["annihil",104],["phot",48],["eIoni",43]]},"events":[{"id":14,"edep":1.8503851451780928,"n":6,"vec":{"track_id":[1,1,2,2,2,2],"parent_id":[0,0,1,1,1,1],"pdg":[22,22,11,11,11,11],"pre_x_mm":[38.89,38.89,38.89,39.89,39.92,40.45],"pre_y_mm":[-8.13,-8.13,-8.13,-8.16,-7.26,-7.31],"pre_z_mm":[40.0,71.63,71.63,73.41,74.2,74.33],"pre_t_ns":[0.634,0.739,0.739,0.746,0.75,0.753],"edep_MeV":[0.0,0.0,0.84042,0.477176,0.404638,0.128151]},"rows":[[1,0,2,22,38.89,-8.13,40.0,38.89,-8.13,71.63,0.634,6.0,4.149614854821907,0.0,1,4,"compt","primary"],[1,0,3,22,38.89,-8.13,71.63,30.84,-7.86,100.0,0.739,4.149614854821907,4.149614854821907,0.0,4,1,"Transportation","primary"],[2,1,1,11,38.89,-8.13,71.63,39.89,-8.16,73.41,0.739,1.8503851451780928,1.0099652424733765,0.8404199027047163,7,3,"eIoni","compt"],[2,1,2,11,39.89,-8.16,73.41,39.92,-7.26,74.2,0.746,1.0099652424733765,0.5327889382203417,0.47717630425303487,3,3,"eIoni","compt"],[2,1,3,11,39.92,-7.26,74.2,40.45,-7.31,74.33,0.75,0.5327889382203417,0.1281506869581167,0.40463825126222497,3,3,"eIoni","compt"],[2,1,4,11,40.45,-7.31,74.33,40.42,-7.3,74.38,0.753,0.1281506869581167,0.0,0.1281506869581167,3,3,"eIoni","compt"]]},{"id":124,"edep":1.1428572775901313,"n":3,"vec":{"track_id":[1,1,2],"parent_id":[0,0,1],"pdg":[22,22,11],"pre_x_mm":[-52.04,-52.04,-52.04],"pre_y_mm":[-26.96,-26.96,-26.96],"pre_z_mm":[40.0,96.15,96.15],"pre_t_ns":[0.634,0.821,0.821],"edep_MeV":[0.0,0.0,1.142857]},"rows":[[1,0,2,22,-52.04,-26.96,40.0,-52.04,-26.96,96.15,0.634,6.0,0.44767348080920966,0.0,1,4,"compt","primary"],[1,0,3,22,-52.04,-26.96,96.15,60.0,-44.41,89.76,0.821,0.44767348080920966,0.44767348080920966,0.0,4,1,"Transportation","primary"],[2,1,1,11,-52.04,-26.96,96.15,-52.32,-26.92,100.0,0.821,5.552326519190791,4.409469241600659,1.1428572775901313,7,1,"Transportation","compt"]]},{"id":40,"edep":4.978002179999998,"n":13,"vec":{"track_id":[1,3,3,3,3,3,5,4,2,2,2,2,6],"parent_id":[0,1,1,1,1,1,3,3,1,1,1,1,2],"pdg":[22,-11,-11,-11,-11,-11,22,22,11,11,11,11,11],"pre_x_mm":[-40.8,-40.8,-41.8,-42.68,-43.34,-43.23,-43.23,-43.23,-40.8,-40.74,-39.94,-39.37,-40.74],"pre_y_mm":[26.66,26.66,26.28,26.41,26.01,25.94,25.94,25.94,26.66,26.68,26.63,26.59,26.68],"pre_z_mm":[40.0,72.8,74.91,76.24,76.76,77.03,77.03,77.03,72.8,74.71,76.48,77.11,74.71],"pre_t_ns":[0.634,0.743,0.751,0.757,0.76,0.761,0.761,0.761,0.743,0.75,0.756,0.759,0.75],"edep_MeV":[0.0,0.845854,0.548405,0.439955,0.349219,0.0,0.0,0.0,0.605933,0.995797,0.437019,0.304894,0.450926]},"rows":[[1,0,2,22,-40.8,26.66,40.0,-40.8,26.66,72.8,0.634,6.0,0.0,0.0,1,4,"conv","primary"],[3,1,1,-11,-40.8,26.66,72.8,-41.8,26.28,74.91,0.743,2.183432639110978,1.3375782214812872,0.8458544176296908,7,3,"eIoni","conv"],[3,1,2,-11,-41.8,26.28,74.91,-42.68,26.41,76.24,0.751,1.3375782214812872,0.7891733109764838,0.5484049105048034,3,3,"eIoni","conv"],[3,1,3,-11,-42.68,26.41,76.24,-43.34,26.01,76.76,0.757,0.7891733109764838,0.3492185526303794,0.4399547583461044,3,3,"eIoni","conv"],[3,1,4,-11,-43.34,26.01,76.76,-43.23,25.94,77.03,0.76,0.3492185526303794,0.0,0.3492185526303794,3,3,"eIoni","conv"],[3,1,5,-11,-43.23,25.94,77.03,-43.23,25.94,77.03,0.761,0.0,0.0,0.0,3,2,"annihil","conv"],[5,3,1,22,-43.23,25.94,77.03,-22.27,49.37,58.74,0.761,0.51099891,0.51099891,0.0,7,1,"Transportation","annihil"],[4,3,1,22,-43.23,25.94,77.03,-60.0,7.18,91.66,0.761,0.51099891,0.51099891,0.0,7,1,"Transportation","annihil"],[2,1,1,11,-40.8,26.66,72.8,-40.74,26.68,74.71,0.743,2.794569540889021,1.7377105846383305,0.6059333982160764,7,4,"eIoni","conv"],[2,1,2,11,-40.74,26.68,74.71,-39.94,26.63,76.48,0.75,1.7377105846383305,0.7419131414672661,0.9957974431710644,4,3,"eIoni","conv"],[2,1,3,11,-39.94,26.63,76.48,-39.37,26.59,77.11,0.756,0.7419131414672661,0.30489401163489654,0.4370191298323695,3,3,"eIoni","conv"],[2,1,4,11,-39.37,26.59,77.11,-39.27,26.79,77.05,0.759,0.30489401163489654,0.0,0.30489401163489654,3,3,"eIoni","conv"],[6,2,1,11,-40.74,26.68,74.71,-40.96,26.86,75.02,0.75,0.45092555803461426,0.0,0.45092555803461426,7,3,"eIoni","eIoni"]]},{"id":3,"edep":0.0,"n":1,"vec":{"track_id":[1],"parent_id":[0],"pdg":[22],"pre_x_mm":[13.62],"pre_y_mm":[-17.94],"pre_z_mm":[40.0],"pre_t_ns":[0.634],"edep_MeV":[0.0]},"rows":[[1,0,2,22,13.62,-17.94,40.0,13.62,-17.94,100.0,0.634,6.0,6.0,0.0,1,1,"Transportation","primary"]]},{"id":0,"edep":0.0,"n":0,"vec":{"track_id":[],"parent_id":[],"pdg":[],"pre_x_mm":[],"pre_y_mm":[],"pre_z_mm":[],"pre_t_ns":[],"edep_MeV":[]},"rows":[]}]};
 const STATUS = {0:'World',1:'GeomBnd',2:'AtRest',3:'AlongStep',4:'PostStep',5:'UserLim',6:'ExclProc',7:'Undef'};
-const $ = id => document.getElementById(id);
-const current = () => events.find(x => x.id === Number($('event').value));
-const fmt = n => n.toFixed(6);
-let mode = 'all';
-const notes = {
+const EVENT_META = {
+  14:  {tag:'compt 全吸收', hint:'γ 康普顿散射，次级电子 4 步沉完全部 1.85 MeV'},
+  124: {tag:'穿出 + Transp. 坑', hint:'电子穿出后表面报 Transportation，但仍沉 1.14 MeV'},
+  40:  {tag:'conv 双逃逸 + δ', hint:'电子对产生 + e⁺ 湮灭双逃逸峰 (4.98 MeV) + 三级家谱'},
+  3:   {tag:'穿过未作用', hint:'γ 从 40→100 mm 穿过未反应，edep = 0 但 n_steps = 1'},
+  0:   {tag:'未进 Shape2', hint:'零步事例，events 仍记一行保住统计分母'}
+};
+const NOTES = {
   14: {
-    all:'Track 1 在 z = 40.00 mm 进入 Shape2（GeomBnd），在 71.63 mm 发生 compt 散射丢掉 1.850385 MeV，随后从 100.00 mm 穿出。Track 2（creator = compt）在同一坐标、同一时刻（0.739 ns）诞生，分四步 eIoni 把这 1.850385 MeV 全部沉完。注意新径迹第 1 步的 Pre 状态是 Undef，不是 GeomBnd。',
-    loss:'总和变成 3.700770 MeV，刚好翻倍：γ 交给电子的 1.850385 MeV 算了一遍，电子电离沉积的 1.850385 MeV 又算了一遍。全样本 1,000 个事例这样算会高估 2.09 倍。',
-    primary:'划掉的都是次级粒子。只留 parent_id = 0 的初级 γ，整件事例的沉积直接归零。',
-    notrans:'Event 14 里带 Transportation 的只有光子穿出那一步（edep = 0），这里看不出问题，切去 Event 124 再点一次就能看到陷阱。'
+    all:'Track 1（γ）在 z = 40.0 mm 进入 Shape2（GeomBnd），在 71.6 mm 发生 compt 散射掉去 1.850385 MeV，随后从 100.0 mm 穿出。次级电子 Track 2（creator = compt）在同一坐标、同一时刻 0.739 ns 诞生（Pre 状态为 Undef），分四步 eIoni 把这笔能量全沉在材料里。',
+    loss:'总和变成 3.700770 MeV，正好翻倍：γ 交给电子的 1.850385 MeV 算了一遍，电子电离沉积的 1.850385 MeV 又算了一遍。',
+    primary:'划掉次级电子后，只留 parent_id = 0 的初级 γ，整件事例的沉积直接归零。',
+    notrans:'Event 14 里报 Transportation 的只有光子穿出那一步（edep = 0），这里看不出危害；切去 Event 124 再点一次就能看到陷阱。'
   },
   124: {
-    all:'γ 在 z = 96.15 mm 发生背向康普顿散射，把 5.552327 MeV 交给电子后自己往回飞并从侧面穿出（96.15 → 89.76 mm）。电子跑完最后 3.85 mm 直接冲出后表面（z = 100.00 mm），只留了 1.142857 MeV，带着 4.409469 MeV 离开。',
-    loss:'算出 6.695184 MeV，比入射光子的 6 MeV 还高：既重复算了 γ 转给电子的能量，又把电子带走的动能错算成了沉积。',
-    primary:'初级 γ 的 edep 依旧是 0，留在这里的 1.142857 MeV 全靠次级电子这一步。',
-    notrans:'踩坑了：Track 2 第 1 步因为撞到后表面边界被截断，PostStep 过程名报的是 Transportation，但沿途连续电离还是沉积了 1.142857 MeV。按过程名过滤 Transportation 会把薄探测器里的穿越沉积直接丢光。'
+    all:'γ 在 z = 96.2 mm 发生背向康普顿散射，把 5.552327 MeV 交给电子后往回飞并从右侧壁（x = +60 mm）穿出。次级电子跑完最后 3.85 mm 直接冲出后表面（z = 100.0 mm），留了 1.142857 MeV，带着 4.409469 MeV 逃逸。',
+    loss:'算出 6.695184 MeV，甚至超过 6 MeV 入射束流：既重复算了 γ 转给电子的能量，又把电子带走的 4.41 MeV 错算成了沉积。',
+    primary:'初级 γ 的 edep 依旧是 0，留在这里的 1.142857 MeV 全来自次级电子这一步。',
+    notrans:'直接踩坑：Track 2 第 1 步因撞到 z = 100 mm 后表面被截断，PostStep 限步过程报的是 Transportation，但沿途连续电离仍沉了 1.142857 MeV。按过程名过滤 Transportation 会把薄层穿越信号砍光。'
+  },
+  40: {
+    all:'教科书级 pair production（conv）：6 MeV γ 在 z = 72.8 mm 化为 e⁺（Track 3，2.183 MeV）和 e⁻（Track 2，2.795 MeV），e⁺ 停住后 AtRest 湮灭出两颗 0.511 MeV γ（Track 4, 5）全部逃逸，所以总沉积刚好落在双逃逸峰 6 − 1.022 = 4.978 MeV；同时 e⁻ 在第 1 步撞出三级 δ 电子 Track 6（0.451 MeV）。注意表中 #1→#13 的顺序体现了 Geant4 径迹栈的 LIFO 压栈执行顺序。',
+    loss:'算出 11.429 MeV，几乎是 6 MeV 入射光子的两倍：γ 转化成电子对算一遍，e⁻ 撞出 δ 电子又算一遍，子粒子电离再算一遍。',
+    primary:'只看初级 γ，连 conv 产生的正负电子和 δ 电子全被丢掉，沉积变 0。',
+    notrans:'这个事例里带 Transportation 的是两颗逃逸的 0.511 MeV 湮灭光子（edep = 0），跳过它们不影响总沉积，但会丢失光子从哪面穿出 Shape2 的信息。'
   },
   3: {
-    all:'入射 γ 在 0.634 ns 从 z = 40.00 mm 进入、100.00 mm 穿出（GeomBnd → GeomBnd : Transportation），动能纹丝不动。能量上它和 Event 0 一样是 0，全靠 n_steps = 1 和边界状态把「穿过未作用」拆出来。',
-    notrans:'这步本身 edep = 0，但过滤掉 Transportation 会连「γ 曾经穿过 Shape2」的几何记录也一并抹掉。'
+    all:'入射 γ 在 0.634 ns 从 z = 40.0 mm 直线穿到 100.0 mm（GeomBnd → GeomBnd : Transportation），动能纹丝不动。能量上它和 Event 0 一样是 0，靠 n_steps = 1 和边界状态才把「穿过未作用」和「未进探测器」拆开。',
+    notrans:'这步 edep = 0，但跳过 Transportation 会连「γ 曾经穿过 Shape2」的几何接受度记录一并抹掉。'
   },
   0: {
-    all:'全程没有一步的 PreStepPoint 落在 Shape2 内，steps 表里查不到它。events 依然保留这一行（n_steps = 0，空 vector），保住总事例数这个分母。'
+    all:'全程没有任何一步的 PreStepPoint 落在 Shape2 内，steps 表无行。events 照常保留这一行（n_steps = 0，8 个 vector 全为空），保住 1,000 个总事例的分母。'
   }
 };
-function render(){
-  const e=current(), isLoss=mode==='loss';
-  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  $('count').textContent=`Run 0 · Shape2 内 ${e.n} 个 Step`;
-  $('loss').classList.toggle('active',isLoss); $('dep').classList.toggle('active',!isLoss);
-  $('records').replaceChildren(); $('strip').replaceChildren(); let total=0;
-  e.rows.forEach(([t,parent,n,pdg,z0,z1,tm,k0,k1,d,s0,s1,proc,cr])=>{
-    const tr=$('records').insertRow();
-    const skip=(mode==='primary' && parent!==0) || (mode==='notrans' && proc==='Transportation');
-    if(skip) tr.className='dim';
-    const diff=k0-k1;
-    const cols=[
-      `${pdg===22?'γ':'e⁻'} ${t}.${n}`,
-      `${z0.toFixed(1)}→${z1.toFixed(1)}`,
-      `${k0.toFixed(3)}→${k1.toFixed(3)}`,
-      fmt(diff),
-      fmt(d),
-      proc
-    ];
-    cols.forEach((v,i)=>{
-      const cell=tr.insertCell();
-      if(i===0){
-        cell.textContent=v;
-        const sub=document.createElement('small');sub.textContent=cr;sub.style.display='block';sub.style.fontWeight='400';cell.append(sub);
-      } else if(i===5){
-        cell.textContent=v;
-        const sub=document.createElement('small');sub.textContent=`${STATUS[s0]}→${STATUS[s1]}`;cell.append(sub);
-      } else {
-        cell.textContent=v;
-      }
-      if(i===(isLoss?3:4)) cell.className='active';
-      if(i===4) cell.classList.add('depcol');
-      if(i===0 && pdg===22) cell.className='particle';
-      if(i===5) cell.className='proc';
-    });
-    if(skip)return;
-    const value=isLoss?diff:d; total+=value;
-    if(value>0){const part=document.createElement('i');part.style.flex=String(value)+' 1 0%';if(pdg===22)part.className='loss';$('strip').append(part);}
-  });
-  if(!e.n){const cell=$('records').insertRow().insertCell();cell.colSpan=6;cell.textContent='steps 表里没有这个 Event 的记录，它全程没进过 Shape2。';}
-  const ok=Math.abs(total-e.edep)<1e-12;
-  $('sum').textContent=`${ok?'对得上':'对不上'} · Σ ${fmt(total)} MeV`;
-  $('truth').textContent=`events 表：${fmt(e.edep)} MeV`;
-  $('result').classList.toggle('bad',!ok);
-  $('why').textContent=notes[e.id][mode]||notes[e.id].all;
+
+const CODE_TABS = {
+  analysis: {
+    note:'表号、列号全部用 enum 集中管理，同时定义绑定到 events 的 8 个 std::vector 缓冲区。',
+    url:'https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/include/B1Analysis.hh#L13-L70',
+    code:`namespace B1Analysis {
+  enum Table : G4int { Events = 0, Steps = 1 };
+  enum EventCol : G4int { kEvRunId = 0, kEvEventId, kEvNSteps, kEvEdepMeV };
+  enum StepCol  : G4int {
+    kStRunId = 0, kStEventId, kStTrackId, kStParentId, kStStepNo, kStPdg,
+    kStPreXmm, kStPreYmm, kStPreZmm, kStPostXmm, kStPostYmm, kStPostZmm,
+    kStPreTns, kStPreKeMeV, kStPostKeMeV, kStEdepMeV,
+    kStPreStatus, kStPostStatus, kStProcess, kStCreator
+  };
+  struct EventStepVectors {
+    std::vector<int>    track_id, parent_id, pdg;
+    std::vector<double> pre_x_mm, pre_y_mm, pre_z_mm, pre_t_ns, edep_MeV;
+    void Clear();
+  };
+}`
+  },
+  run: {
+    note:'构造函数里一次性建表；每一列都断言返回索引等于 enum，并把 fStepBuf 的 vector 直接绑到 events。',
+    url:'https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1RunAction.cc#L72-L111',
+    code:`auto* out = B1Analysis::Manager::Instance();
+B1Analysis::Check(out->CreateNtuple("events", "...") == B1Analysis::Events, "events");
+B1Analysis::Check(out->CreateNtupleIColumn("run_id")   == B1Analysis::kEvRunId,   "run_id");
+B1Analysis::Check(out->CreateNtupleIColumn("event_id") == B1Analysis::kEvEventId, "event_id");
+B1Analysis::Check(out->CreateNtupleIColumn("n_steps")  == B1Analysis::kEvNSteps,  "n_steps");
+B1Analysis::Check(out->CreateNtupleDColumn("edep_MeV") == B1Analysis::kEvEdepMeV, "edep");
+// 绑定 vector 分支：无需调用 FillNtuple*Column，AddNtupleRow(Events) 自动序列化
+out->CreateNtupleIColumn("step_track_id", fStepBuf.track_id);
+out->CreateNtupleDColumn("step_edep_MeV", fStepBuf.edep_MeV);
+// ...
+out->FinishNtuple();`
+  },
+  event: {
+    note:'Event 开始时必须把标量和所有 vector 缓冲区一并清空；结束时无条件写一行 events，保住零步分母。',
+    url:'https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1EventAction.cc#L55-L95',
+    code:`void B1EventAction::BeginOfEventAction(const G4Event*) {
+  fEdep = 0.; fNSteps = 0;
+  fRunAction->StepBuffers().Clear();
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render();});
-$('event').onchange=()=>{mode='all';render();};
-render();
-</script></html>
+
+void B1EventAction::EndOfEventAction(const G4Event* event) {
+  auto* out = B1Analysis::Manager::Instance();
+  B1Analysis::Check(
+    out->FillNtupleIColumn(B1Analysis::Events, B1Analysis::kEvRunId,   run) &&
+    out->FillNtupleIColumn(B1Analysis::Events, B1Analysis::kEvEventId, event->GetEventID()) &&
+    out->FillNtupleIColumn(B1Analysis::Events, B1Analysis::kEvNSteps,  fNSteps) &&
+    out->FillNtupleDColumn(B1Analysis::Events, B1Analysis::kEvEdepMeV, fEdep / MeV) &&
+    out->AddNtupleRow(B1Analysis::Events), "Cannot record event");
+}`
+  },
+  step: {
+    note:'按 PreStepPoint 所在逻辑体筛选 Shape2；过程名从 PostStepPoint 取，产生过程从 Track 取，两者都必须判空。',
+    url:'https://github.com/Nihilism-tag/geant4-b1/blob/main/B1/src/B1SteppingAction.cc#L69-L122',
+    code:`if (volume != fScoringVolume) return;
+const auto* pre  = step->GetPreStepPoint();
+const auto* post = step->GetPostStepPoint();
+const auto* stepProc    = post->GetProcessDefinedStep();
+const auto* creatorProc = track->GetCreatorProcess();
+const G4String proc    = stepProc    ? stepProc->GetProcessName()    : "none";
+const G4String creator = creatorProc ? creatorProc->GetProcessName() : "primary";
+
+fEventAction->RecordStep(trackId, parentId, pdg, prePosMm, preTimeNs, edepStep);
+out->FillNtupleIColumn(id, B1Analysis::kStPreStatus,  static_cast<G4int>(pre->GetStepStatus()));
+out->FillNtupleIColumn(id, B1Analysis::kStPostStatus, static_cast<G4int>(post->GetStepStatus()));
+out->FillNtupleSColumn(id, B1Analysis::kStProcess,    proc);
+out->FillNtupleSColumn(id, B1Analysis::kStCreator,    creator);
+out->AddNtupleRow(id);`
+  }
+};
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}, text) => {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+
+let state = {
+  eventId: 14,
+  mode: 'all',
+  proj: 'zx',
+  zoom: 'full',
+  view: 'steps',
+  replayLimit: Infinity,
+  hoverStep: -1,
+  hoverTrack: -1,
+  timer: null
+};
+
+const currentEv = () => DATA.events.find(e => e.id === state.eventId);
+const spKey = pdg => pdg === 22 ? 'g' : (pdg === -11 ? 'p' : 'e');
+const spSym = pdg => pdg === 22 ? 'γ' : (pdg === -11 ? 'e⁺' : 'e⁻');
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const spColor = pdg => cssVar(pdg === 22 ? '--gamma' : (pdg === -11 ? '--pos' : '--accent'));
+const isSkipped = r => (state.mode === 'primary' && r[1] !== 0) || (state.mode === 'notrans' && r[16] === 'Transportation');
+
+// Tooltip (global single listener)
+const tip = $('tip');
+let tipOn = false;
+document.addEventListener('mousemove', ev => {
+  if (!tipOn) return;
+  const x = Math.min(window.innerWidth - tip.offsetWidth - 12, ev.clientX + 14);
+  const y = Math.min(window.innerHeight - tip.offsetHeight - 12, ev.clientY + 14);
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+});
+function showTip(lines) { tip.innerHTML = lines.join('<br>'); tip.style.display = 'block'; tipOn = true; }
+function hideTip() { tip.style.display = 'none'; tipOn = false; }
+
+// Theme toggle
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('themeBtn').textContent = theme === 'dark' ? '亮色纸面' : '暗色面板';
+  try { localStorage.setItem('b1_theme', theme); } catch (_) {}
+  renderAll();
+}
+$('themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+try {
+  const saved = localStorage.getItem('b1_theme');
+  if (saved === 'dark') {
+    document.documentElement.dataset.theme = 'dark';
+    $('themeBtn').textContent = '亮色纸面';
+  }
+} catch (_) {}
+
+// Build Event Ribbon
+function renderRibbon() {
+  const rib = $('eventRibbon');
+  rib.replaceChildren();
+  DATA.events.forEach((ev, idx) => {
+    const meta = EVENT_META[ev.id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ev-pill';
+    btn.setAttribute('aria-pressed', String(ev.id === state.eventId));
+    btn.title = meta.hint;
+    btn.innerHTML = `<span class="ev-top"><span>Event ${ev.id}</span><span class="k">${ev.n}步 · ${ev.edep.toFixed(2)} MeV</span></span><span class="ev-sub">${idx+1}. ${meta.tag}</span>`;
+    btn.onclick = () => selectEvent(ev.id);
+    rib.append(btn);
+  });
+}
+
+function stopReplay() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  $('stepPlay').textContent = '▶ 回放';
+}
+
+function selectEvent(id) {
+  stopReplay();
+  state.eventId = id;
+  state.mode = 'all';
+  state.zoom = 'full';
+  state.replayLimit = Infinity;
+  state.hoverStep = -1;
+  state.hoverTrack = -1;
+  renderAll();
+}
+
+// Render Shape2 Geometry Cross-Section SVG
+function renderGeo() {
+  const ev = currentEv();
+  const svg = $('geoSvg');
+  svg.replaceChildren();
+  const W = 640, H = 336, pad = {l:52, r:20, t:22, b:36};
+  const iW = W - pad.l - pad.r, iH = H - pad.t - pad.b;
+  const isZY = state.proj === 'zy';
+  $('geoTitle').textContent = isZY ? 'Shape2 截面 · Z–Y 侧视（真实梯形 G4Trd）' : 'Shape2 截面 · Z–X 俯视（矩形截面）';
+
+  // Compute domain (full Shape2 vs zoomed interaction region)
+  let zMin = 30, zMax = 110;
+  let tMin = isZY ? -95 : -72, tMax = isZY ? 75 : 72;
+  const rows = ev.rows;
+  if (state.zoom === 'vertex' && rows.length > 0) {
+    const sec = rows.filter(r => r[1] !== 0 || r[16] === 'compt' || r[16] === 'conv');
+    const pool = sec.length ? sec : rows;
+    const zs = pool.flatMap(r => [r[6], r[9]]);
+    const ts = pool.flatMap(r => isZY ? [r[5], r[8]] : [r[4], r[7]]);
+    // Focus tight around interaction vertices (secondary start/end points)
+    const focusRows = rows.filter(r => r[1] !== 0 && r[3] !== 22);
+    const fz = focusRows.length ? focusRows.flatMap(r => [r[6], r[9]]) : zs;
+    const ft = focusRows.length ? focusRows.flatMap(r => isZY ? [r[5], r[8]] : [r[4], r[7]]) : ts;
+    const zLo = Math.min(...fz), zHi = Math.max(...fz);
+    const tLo = Math.min(...ft), tHi = Math.max(...ft);
+    const zSpan = Math.max(4, (zHi - zLo) * 1.45);
+    const tSpan = Math.max(4, (tHi - tLo) * 1.45);
+    const zMid = 0.5 * (zLo + zHi), tMid = 0.5 * (tLo + tHi);
+    zMin = zMid - zSpan * 0.55; zMax = zMid + zSpan * 0.55;
+    tMin = tMid - tSpan * 0.6;  tMax = tMid + tSpan * 0.6;
+  }
+
+  const sx = z => pad.l + (z - zMin) / (zMax - zMin) * iW;
+  const sy = t => pad.t + (tMax - t) / (tMax - tMin) * iH;
+
+  // Clip path for plot area
+  const defs = svgEl('defs');
+  const cp = svgEl('clipPath', {id:'geoClip'});
+  cp.append(svgEl('rect', {x:pad.l, y:pad.t, width:iW, height:iH}));
+  defs.append(cp);
+  svg.append(defs);
+
+  const gridC = cssVar('--grid-line'), mutedC = cssVar('--muted'), shapeF = cssVar('--shape-fill'), shapeS = cssVar('--shape-stroke');
+
+  // Grid ticks
+  const zStep = (zMax - zMin) > 35 ? 10 : ((zMax - zMin) > 12 ? 2 : 1);
+  const tStep = (tMax - tMin) > 60 ? 30 : ((tMax - tMin) > 15 ? 5 : 1);
+  for (let z = Math.ceil(zMin / zStep) * zStep; z <= zMax + 1e-6; z += zStep) {
+    const x = sx(z);
+    svg.append(svgEl('line', {x1:x, y1:pad.t, x2:x, y2:pad.t+iH, stroke:gridC, 'stroke-width':1}));
+    svg.append(svgEl('text', {x, y:pad.t+iH+15, 'text-anchor':'middle', fill:mutedC, 'font-size':10, 'font-family':'var(--mono)'}, String(Number(z.toFixed(1)))));
+  }
+  for (let t = Math.ceil(tMin / tStep) * tStep; t <= tMax + 1e-6; t += tStep) {
+    const y = sy(t);
+    svg.append(svgEl('line', {x1:pad.l, y1:y, x2:pad.l+iW, y2:y, stroke:gridC, 'stroke-width':1}));
+    svg.append(svgEl('text', {x:pad.l-7, y:y+3.5, 'text-anchor':'end', fill:mutedC, 'font-size':10, 'font-family':'var(--mono)'}, String(Number(t.toFixed(1)))));
+  }
+
+  // Axis labels
+  svg.append(svgEl('text', {x:pad.l + iW/2, y:H-6, 'text-anchor':'middle', fill:mutedC, 'font-size':11, 'font-family':'var(--mono)'}, 'z (mm) · 束流方向 →'));
+  svg.append(svgEl('text', {x:14, y:pad.t + iH/2, 'text-anchor':'middle', fill:mutedC, 'font-size':11, 'font-family':'var(--mono)', transform:`rotate(-90 14 ${pad.t+iH/2})`}, isZY ? 'y (mm)' : 'x (mm)'));
+
+  const plotG = svgEl('g', {'clip-path':'url(#geoClip)'});
+  svg.append(plotG);
+
+  // Real Shape2 polygon from B1DetectorConstruction.cc
+  // Z-X: [40..100] x [-60..60]; Z-Y: trapezoid (40,-60)-(100,-90)-(100,70)-(40,40)
+  const polyPts = isZY
+    ? [[40,-60],[100,-90],[100,70],[40,40]]
+    : [[40,-60],[100,-60],[100,60],[40,60]];
+  plotG.append(svgEl('polygon', {
+    points: polyPts.map(([z,t]) => `${sx(z).toFixed(1)},${sy(t).toFixed(1)}`).join(' '),
+    fill: shapeF, stroke: shapeS, 'stroke-width': 1.4
+  }));
+
+  if (state.zoom === 'full') {
+    plotG.append(svgEl('text', {
+      x: sx(42), y: sy(-52),
+      fill: shapeS, 'font-size': 10, 'font-family':'var(--mono)', 'font-weight':600
+    }, 'Shape2 · G4_BONE_COMPACT_ICRU'));
+    plotG.append(svgEl('text', {
+      x: sx(31), y: sy(isZY ? 55 : 54),
+      fill: cssVar('--gamma'), 'font-size': 10, 'font-family':'var(--mono)'
+    }, '6 MeV γ →'));
+  }
+
+  // Draw step segments up to replayLimit
+  const limit = Math.min(rows.length, state.replayLimit);
+  if (rows.length === 0) {
+    plotG.append(svgEl('text', {
+      x: pad.l + iW/2, y: pad.t + iH/2, 'text-anchor':'middle',
+      fill: mutedC, 'font-size': 12.5, 'font-family':'var(--sans)'
+    }, 'Event 0：入射 γ 未经过 Shape2（steps 表无行）'));
+  }
+
+  rows.forEach((r, idx) => {
+    if (idx >= limit) return;
+    const [tid, par, stp, pdg, x0, y0, z0, x1, y1, z1, tm, k0, k1, edep, s0, s1, proc, cr] = r;
+    const p1x = sx(z0), p1y = sy(isZY ? y0 : x0);
+    const p2x = sx(z1), p2y = sy(isZY ? y1 : x1);
+    const skip = isSkipped(r);
+    const isHl = state.hoverStep === idx || (state.hoverTrack === tid && state.hoverStep === -1);
+    const dimOthers = (state.hoverStep !== -1 || state.hoverTrack !== -1) && !isHl;
+    const col = skip ? mutedC : spColor(pdg);
+    const op = skip ? 0.3 : (dimOthers ? 0.25 : 0.95);
+
+    // Energy deposit halo at midpoint
+    if (edep > 0 && !skip) {
+      const rad = Math.max(4, Math.min(20, 4 + Math.sqrt(edep) * 11));
+      plotG.append(svgEl('circle', {
+        cx: 0.5*(p1x+p2x), cy: 0.5*(p1y+p2y), r: rad,
+        fill: col, opacity: isHl ? 0.34 : 0.16, style:'pointer-events:none'
+      }));
+    }
+
+    // Segment line
+    const lineAttrs = {
+      x1:p1x, y1:p1y, x2:p2x, y2:p2y,
+      stroke: col, 'stroke-width': isHl ? 3.5 : (pdg === 22 ? 1.8 : 2.3),
+      opacity: op, 'stroke-linecap':'round'
+    };
+    if (pdg === 22 || skip) lineAttrs['stroke-dasharray'] = pdg === 22 ? '6 4' : '3 3';
+    plotG.append(svgEl('line', lineAttrs));
+
+    // Pre/Post vertex markers
+    if (s0 === 1) { // GeomBnd entry diamond
+      plotG.append(svgEl('rect', {
+        x:p1x-3.5, y:p1y-3.5, width:7, height:7,
+        transform:`rotate(45 ${p1x} ${p1y})`,
+        fill:col, opacity:op, style:'pointer-events:none'
+      }));
+    }
+    if (s1 === 1) { // GeomBnd exit diamond
+      plotG.append(svgEl('rect', {
+        x:p2x-3.5, y:p2y-3.5, width:7, height:7,
+        transform:`rotate(45 ${p2x} ${p2y})`,
+        fill:cssVar('--panel'), stroke:col, 'stroke-width':1.8, opacity:op, style:'pointer-events:none'
+      }));
+    } else if (s1 === 4) { // Discrete PostStep ring
+      plotG.append(svgEl('circle', {
+        cx:p2x, cy:p2y, r:4.5, fill:cssVar('--panel'), stroke:col, 'stroke-width':1.8, opacity:op, style:'pointer-events:none'
+      }));
+    } else if (s1 === 2) { // AtRest double ring (annihilation)
+      plotG.append(svgEl('circle', {cx:p2x, cy:p2y, r:6.5, fill:'none', stroke:col, 'stroke-width':1.5, opacity:op, style:'pointer-events:none'}));
+      plotG.append(svgEl('circle', {cx:p2x, cy:p2y, r:3, fill:col, opacity:op, style:'pointer-events:none'}));
+    }
+
+    // Invisible wide hit area for easy hover/click
+    const hit = svgEl('line', {
+      x1:p1x, y1:p1y, x2:p2x, y2:p2y,
+      stroke:'transparent', 'stroke-width':14, style:'cursor:pointer'
+    });
+    hit.addEventListener('mouseenter', () => {
+      state.hoverStep = idx;
+      highlightSync();
+      showTip([
+        `#${idx+1} ${spSym(pdg)} Track ${tid}.${stp} (parent=${par}, ${cr})`,
+        `Pre: (${x0}, ${y0}, ${z0}) mm  t=${tm} ns`,
+        `Post: (${x1}, ${y1}, ${z1}) mm`,
+        `K: ${k0.toFixed(4)} → ${k1.toFixed(4)} MeV  |  edep: ${edep.toFixed(6)} MeV`,
+        `${STATUS[s0]} → ${STATUS[s1]} : ${proc}`
+      ]);
+    });
+    hit.addEventListener('mouseleave', () => { state.hoverStep = -1; hideTip(); highlightSync(); });
+    plotG.append(hit);
+  });
+
+  // Plot border frame
+  svg.append(svgEl('rect', {x:pad.l, y:pad.t, width:iW, height:iH, fill:'none', stroke:cssVar('--border-strong'), 'stroke-width':1}));
+  $('stepStatus').textContent = rows.length ? `Step ${limit} / ${rows.length}` : '0 / 0';
+}
+
+// Render Particle Genealogy Tree SVG
+function renderTree() {
+  const ev = currentEv();
+  const svg = $('treeSvg');
+  svg.replaceChildren();
+  const W = 430, H = 162;
+
+  if (!ev.rows.length) {
+    $('treeMeta').textContent = '0 条径迹';
+    svg.append(svgEl('text', {x:W/2, y:H/2, 'text-anchor':'middle', fill:cssVar('--muted'), 'font-size':12}, '无 Shape2 内径迹'));
+    return;
+  }
+
+  // Aggregate unique tracks in execution order
+  const map = new Map();
+  ev.rows.forEach((r, idx) => {
+    const [tid, par, stp, pdg, , , , , , , , k0, , edep, , , , cr] = r;
+    if (!map.has(tid)) {
+      map.set(tid, {id:tid, parent:par, pdg, creator:cr, k0, edep:0, n:0, order:map.size+1, firstIdx:idx});
+    }
+    const t = map.get(tid);
+    t.edep += edep;
+    t.n += 1;
+  });
+  const tracks = [...map.values()];
+  $('treeMeta').textContent = `${tracks.length} 条径迹 · LIFO 栈序`;
+
+  // Compute depth for each track
+  const depthOf = id => {
+    let d = 0, cur = map.get(id), guard = 0;
+    while (cur && cur.parent !== 0 && map.has(cur.parent) && guard++ < 8) { d++; cur = map.get(cur.parent); }
+    return d;
+  };
+  const byDepth = new Map();
+  tracks.forEach(t => {
+    t.depth = depthOf(t.id);
+    if (!byDepth.has(t.depth)) byDepth.set(t.depth, []);
+    byDepth.get(t.depth).push(t);
+  });
+  const maxD = Math.max(...byDepth.keys(), 0);
+  const pos = new Map();
+  byDepth.forEach((arr, d) => {
+    const x = maxD === 0 ? W/2 : 68 + d * ((W - 136) / maxD);
+    arr.forEach((t, i) => {
+      const y = arr.length === 1 ? H/2 : 34 + i * ((H - 68) / (arr.length - 1));
+      pos.set(t.id, {x, y});
+    });
+  });
+
+  // Draw edges parent -> child
+  tracks.forEach(t => {
+    if (t.parent !== 0 && pos.has(t.parent)) {
+      const a = pos.get(t.parent), b = pos.get(t.id);
+      const mx = 0.5 * (a.x + b.x);
+      svg.append(svgEl('path', {
+        d:`M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`,
+        fill:'none', stroke:cssVar('--border-strong'), 'stroke-width':1.5
+      }));
+      svg.append(svgEl('text', {
+        x: mx, y: 0.5*(a.y+b.y) - 2, 'text-anchor':'middle',
+        fill: cssVar('--muted'), 'font-size': 9.5, 'font-family':'var(--mono)',
+        style: `paint-order:stroke;stroke:${cssVar('--panel')};stroke-width:4px;stroke-linejoin:round`
+      }, t.creator));
+    }
+  });
+
+  // Draw track nodes
+  tracks.forEach(t => {
+    const {x, y} = pos.get(t.id);
+    const col = spColor(t.pdg);
+    const isHl = state.hoverTrack === t.id || (state.hoverStep >= 0 && ev.rows[state.hoverStep][0] === t.id);
+    const g = svgEl('g', {style:'cursor:pointer'});
+    g.append(svgEl('rect', {
+      x: x - 46, y: y - 19, width: 92, height: 38, rx: 5,
+      fill: cssVar('--panel'),
+      stroke: isHl ? col : cssVar('--border-strong'),
+      'stroke-width': isHl ? 2.2 : 1.2
+    }));
+    g.append(svgEl('text', {
+      x: x - 38, y: y - 3, fill: col, 'font-size': 11, 'font-weight': 700, 'font-family':'var(--mono)'
+    }, `${spSym(t.pdg)} T${t.id}`));
+    g.append(svgEl('text', {
+      x: x + 39, y: y - 3, 'text-anchor':'end', fill: cssVar('--muted'), 'font-size': 9.5, 'font-family':'var(--mono)'
+    }, `栈#${t.order}`));
+    g.append(svgEl('text', {
+      x: x - 38, y: y + 12, fill: cssVar('--ink'), 'font-size': 9.5, 'font-family':'var(--mono)'
+    }, `edep ${t.edep.toFixed(2)}`));
+    g.addEventListener('mouseenter', () => {
+      state.hoverTrack = t.id;
+      highlightSync();
+      showTip([
+        `Track ${t.id} (${spSym(t.pdg)}, parent=${t.parent})`,
+        `产生过程: ${t.creator}  |  执行栈序: #${t.order}`,
+        `首步动能: ${t.k0.toFixed(4)} MeV`,
+        `Shape2 内 ${t.n} 步，合计 edep = ${t.edep.toFixed(6)} MeV`
+      ]);
+    });
+    g.addEventListener('mouseleave', () => { state.hoverTrack = -1; hideTip(); highlightSync(); });
+    svg.append(g);
+  });
+}
+
+// Render Accounting Panel + Step Table + Vector Snapshot
+function renderAccountingAndTable() {
+  const ev = currentEv();
+  const isLoss = state.mode === 'loss';
+  const limit = Math.min(ev.rows.length, state.replayLimit);
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
+  document.querySelectorAll('[data-proj]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.proj === state.proj)));
+  document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zoom === state.zoom)));
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+
+  $('thLoss').classList.toggle('active-col', isLoss);
+  $('thDep').classList.toggle('active-col', !isLoss);
+
+  const tbody = $('stepBody');
+  tbody.replaceChildren();
+  const strip = $('edepStrip');
+  strip.replaceChildren();
+
+  let total = 0;
+  ev.rows.forEach((r, idx) => {
+    const [tid, par, stp, pdg, x0, y0, z0, x1, y1, z1, tm, k0, k1, edep, s0, s1, proc, cr] = r;
+    const skip = isSkipped(r);
+    const unseen = idx >= limit;
+    const diff = k0 - k1;
+    const tr = tbody.insertRow();
+    tr.className = 'step-row' + (skip ? ' dim' : '') + (unseen ? ' unseen' : '');
+    tr.dataset.idx = idx;
+    tr.dataset.tid = tid;
+
+    const cells = [
+      `<span class="muted">${idx+1}</span>`,
+      `<span class="sp-${spKey(pdg)}">${spSym(pdg)} ${tid}.${stp}</span><span class="sub-tag">par=${par} · ${cr}</span>`,
+      `${z0.toFixed(1)}→${z1.toFixed(1)}`,
+      tm.toFixed(3),
+      `${k0.toFixed(3)}→${k1.toFixed(3)}`,
+      diff.toFixed(6),
+      edep.toFixed(6),
+      `${proc}<span class="sub-tag">${STATUS[s0]}→${STATUS[s1]}</span>`
+    ];
+    cells.forEach((html, ci) => {
+      const td = tr.insertCell();
+      td.innerHTML = html;
+      if (ci === 1 || ci === 7) td.className = 'l';
+      if (ci === 6) td.classList.add('edep-v');
+      if (ci === (isLoss ? 5 : 6)) td.classList.add('active-col');
+    });
+
+    tr.addEventListener('mouseenter', () => { state.hoverStep = idx; highlightSync(); });
+    tr.addEventListener('mouseleave', () => { state.hoverStep = -1; highlightSync(); });
+
+    if (!skip && !unseen) {
+      const v = isLoss ? diff : edep;
+      total += v;
+      if (v > 0) {
+        const seg = document.createElement('i');
+        seg.className = spKey(pdg);
+        seg.style.flex = `${v} 1 0%`;
+        strip.append(seg);
+      }
+    }
+  });
+
+  if (!ev.rows.length) {
+    const td = tbody.insertRow().insertCell();
+    td.colSpan = 8;
+    td.className = 'prose';
+    td.style.color = 'var(--muted)';
+    td.textContent = 'steps 表里没有 Event 0 的行（全程未进入 Shape2）；切到「events.GetEntry(id) 向量快照」可以看到它在 events 表里依然占一行。';
+  }
+
+  const partial = limit < ev.rows.length;
+  const diffTruth = total - ev.edep;
+  const ok = Math.abs(diffTruth) < 1e-12;
+  $('sumOut').textContent = `Σ ${total.toFixed(6)} MeV`;
+  $('sumOut').className = 'verdict-main' + (ok || partial ? '' : ' bad');
+  const badge = $('sumBadge');
+  if (partial) {
+    badge.textContent = `回放中 ${limit}/${ev.rows.length}`;
+    badge.className = 'pill-badge';
+  } else if (ok) {
+    badge.textContent = '与 events 一致';
+    badge.className = 'pill-badge';
+  } else {
+    const sign = diffTruth > 0 ? '+' : '';
+    badge.textContent = `偏差 ${sign}${diffTruth.toFixed(3)} MeV`;
+    badge.className = 'pill-badge bad';
+  }
+  $('truthOut').textContent = `events.edep_MeV = ${ev.edep.toFixed(6)}`;
+  $('why').textContent = NOTES[ev.id][state.mode] || NOTES[ev.id].all;
+  $('tableCount').textContent = `Run 0 · Event ${ev.id} · ${ev.n} 行`;
+
+  // Vector snapshot pane
+  $('paneSteps').hidden = state.view !== 'steps';
+  $('paneVector').hidden = state.view !== 'vector';
+  $('vecScalars').innerHTML = `
+    <div class="vec-scalar"><span>run_id (Int_t)</span><strong>0</strong></div>
+    <div class="vec-scalar"><span>event_id (Int_t)</span><strong>${ev.id}</strong></div>
+    <div class="vec-scalar"><span>n_steps (Int_t)</span><strong>${ev.n}</strong></div>
+    <div class="vec-scalar"><span>edep_MeV (Double_t)</span><strong>${ev.edep.toFixed(6)}</strong></div>
+  `;
+  const vecKeys = [
+    ['step_track_id', ev.vec.track_id],
+    ['step_parent_id', ev.vec.parent_id],
+    ['step_pdg', ev.vec.pdg],
+    ['step_pre_x_mm', ev.vec.pre_x_mm],
+    ['step_pre_y_mm', ev.vec.pre_y_mm],
+    ['step_pre_z_mm', ev.vec.pre_z_mm],
+    ['step_pre_t_ns', ev.vec.pre_t_ns],
+    ['step_edep_MeV', ev.vec.edep_MeV]
+  ];
+  $('vecArrays').innerHTML = vecKeys.map(([k, arr]) =>
+    `<div class="vec-row"><span class="vn">${k}</span><span class="vv">[${arr.join(', ')}]</span></div>`
+  ).join('');
+}
+
+function highlightSync() {
+  renderGeo();
+  renderTree();
+  document.querySelectorAll('#stepBody tr.step-row').forEach(tr => {
+    const i = Number(tr.dataset.idx), t = Number(tr.dataset.tid);
+    const hl = state.hoverStep === i || (state.hoverTrack === t && state.hoverStep === -1);
+    tr.classList.toggle('hl', hl);
+  });
+}
+
+// Render 1,000-event histogram and comparison bars
+function renderRunStats() {
+  const S = DATA.summary;
+  const svg = $('histSvg');
+  svg.replaceChildren();
+  const W = 520, H = 210, p = {l:38, r:14, t:22, b:32};
+  const iW = W - p.l - p.r, iH = H - p.t - p.b;
+  const bins = S.edep_hist, maxV = Math.max(...bins);
+  const bw = iW / bins.length;
+  const sx = e => p.l + (e / 6.0) * iW;
+  const sy = v => p.t + iH - (v / (maxV * 1.12)) * iH;
+
+  // Y grid
+  for (const tick of [0, 10, 20, 30, 40]) {
+    if (tick > maxV * 1.12) break;
+    const y = sy(tick);
+    svg.append(svgEl('line', {x1:p.l, y1:y, x2:p.l+iW, y2:y, stroke:cssVar('--grid-line')}));
+    svg.append(svgEl('text', {x:p.l-6, y:y+3.5, 'text-anchor':'end', fill:cssVar('--muted'), 'font-size':9.5, 'font-family':'var(--mono)'}, String(tick)));
+  }
+  // X ticks
+  for (let e = 0; e <= 6; e++) {
+    const x = sx(e);
+    svg.append(svgEl('text', {x, y:p.t+iH+14, 'text-anchor':'middle', fill:cssVar('--muted'), 'font-size':10, 'font-family':'var(--mono)'}, e + ' MeV'));
+  }
+
+  // Bars
+  bins.forEach((cnt, idx) => {
+    const lo = idx * 0.25, hi = lo + 0.25;
+    const x = p.l + idx * bw + 1;
+    const y = sy(cnt), h = p.t + iH - y;
+    const isPeak = idx === 19 || idx === 20; // 4.75-5.25 MeV double escape peak
+    const rect = svgEl('rect', {
+      x, y, width: Math.max(2, bw - 2), height: Math.max(0, h), rx: 1.5,
+      fill: isPeak ? cssVar('--pos') : cssVar('--accent'), opacity: isPeak ? 0.88 : 0.78,
+      style:'cursor:pointer'
+    });
+    rect.addEventListener('mouseenter', () => showTip([`[${lo.toFixed(2)}, ${hi.toFixed(2)}) MeV`, `事例数: ${cnt}`]));
+    rect.addEventListener('mouseleave', hideTip);
+    svg.append(rect);
+  });
+
+  // Reference lines: mean all (0.422), mean pos (2.576), double escape (4.978)
+  const refs = [
+    {e:0.42245, lbl:'全均值 0.42', col:cssVar('--muted'), yOff:10},
+    {e:2.57592, lbl:'正均值 2.58', col:cssVar('--gamma'), yOff:10},
+    {e:4.978,   lbl:'4.98 双逃逸', col:cssVar('--pos'), yOff:10}
+  ];
+  refs.forEach(rf => {
+    const x = sx(rf.e);
+    svg.append(svgEl('line', {x1:x, y1:p.t, x2:x, y2:p.t+iH, stroke:rf.col, 'stroke-dasharray':'4 3', 'stroke-width':1.3}));
+    svg.append(svgEl('text', {x: rf.e > 4.5 ? x - 4 : x + 4, y: p.t + rf.yOff, 'text-anchor': rf.e > 4.5 ? 'end' : 'start', fill:rf.col, 'font-size':9.5, 'font-family':'var(--mono)', 'font-weight':600}, rf.lbl));
+  });
+
+  // Rule total comparison bars
+  const maxSum = S.sum_dke;
+  const rules = [
+    ['真实 edep', S.sum_edep, '1.00×', 'var(--ok)'],
+    ['ΔKE 累加', S.sum_dke, '2.09×', 'var(--err)'],
+    ['跳过 Transp.', S.sum_notrans, '-2.6%', 'var(--gamma)'],
+    ['只算初级 γ', S.sum_primary, '-100%', 'var(--muted)']
+  ];
+  $('ruleBars').innerHTML = rules.map(([lbl, val, ratio, col]) =>
+    `<div class="hbar"><span class="lbl">${lbl}</span><div class="track"><div class="fill" style="width:${Math.max(1, val/maxSum*100).toFixed(1)}%;background:${col}"></div></div><span class="val">${val.toFixed(1)} (${ratio})</span></div>`
+  ).join('');
+
+  // Process bars
+  const maxP = S.procs[0][1];
+  $('procBars').innerHTML = S.procs.slice(0, 6).map(([name, cnt]) =>
+    `<div class="hbar"><span class="lbl">${name}</span><div class="track"><div class="fill" style="width:${(cnt/maxP*100).toFixed(1)}%;background:var(--accent)"></div></div><span class="val">${cnt} steps</span></div>`
+  ).join('');
+}
+
+// Code Inspector Tabs
+function renderCode(key) {
+  const item = CODE_TABS[key];
+  document.querySelectorAll('[data-code]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.code === key)));
+  $('codeNote').textContent = item.note;
+  $('codeLink').href = item.url;
+  $('codeBlock').textContent = item.code;
+}
+
+function renderAll() {
+  renderRibbon();
+  renderGeo();
+  renderTree();
+  renderAccountingAndTable();
+  renderRunStats();
+}
+
+// Event bindings
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; renderGeo(); renderAccountingAndTable(); });
+document.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => { state.proj = b.dataset.proj; renderGeo(); document.querySelectorAll('[data-proj]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.proj === state.proj))); });
+document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => { state.zoom = b.dataset.zoom; renderGeo(); document.querySelectorAll('[data-zoom]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.zoom === state.zoom))); });
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.view = b.dataset.view; renderAccountingAndTable(); });
+document.querySelectorAll('[data-code]').forEach(b => b.onclick = () => renderCode(b.dataset.code));
+
+// Step replay controls
+$('stepPrev').onclick = () => {
+  stopReplay();
+  const n = currentEv().rows.length;
+  if (!n) return;
+  const cur = Math.min(n, state.replayLimit);
+  state.replayLimit = Math.max(1, cur - 1);
+  renderGeo(); renderAccountingAndTable();
+};
+$('stepAll').onclick = () => { stopReplay(); state.replayLimit = Infinity; renderGeo(); renderAccountingAndTable(); };
+$('stepPlay').onclick = () => {
+  const n = currentEv().rows.length;
+  if (!n) return;
+  if (state.timer) { stopReplay(); return; }
+  state.replayLimit = 1;
+  renderGeo(); renderAccountingAndTable();
+  $('stepPlay').textContent = '⏸ 暂停';
+  state.timer = setInterval(() => {
+    if (state.replayLimit >= n) { stopReplay(); state.replayLimit = Infinity; renderGeo(); renderAccountingAndTable(); return; }
+    state.replayLimit++;
+    renderGeo(); renderAccountingAndTable();
+  }, 650);
+};
+
+// Copy buttons
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.onclick = () => {
+    navigator.clipboard?.writeText(btn.dataset.copy).then(() => {
+      const prev = btn.textContent; btn.textContent = '已复制';
+      setTimeout(() => btn.textContent = prev, 1200);
+    });
+  };
+});
+
+// Keyboard shortcuts 1-5 for switching events
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
+  const n = Number(ev.key);
+  if (n >= 1 && n <= DATA.events.length) selectEvent(DATA.events[n - 1].id);
+});
+
+renderCode('analysis');
+renderAll();
+</script>
+</body>
+</html>

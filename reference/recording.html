@@ -1,62 +1,779 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>速查 · B1 ROOT 字段与 Pre/Post 状态</title><style>
-*{box-sizing:border-box}html{font-size:16px;--ink:#202e31;--muted:#576963;--line:#cfd8d2;--teal:#00695c;--rust:#974716;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}body{margin:auto;background:#fbfaf6;color:var(--ink);font:1rem/1.75 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;max-width:880px;padding:24px clamp(15px,4vw,38px) 60px}header,nav,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:2px solid var(--ink);color:var(--teal);font:bold .83rem var(--mono);letter-spacing:.06em}h1,h2{font:700 clamp(24px,4.9vw,37px)/1.35 Charter,Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:-.02em;margin:24px 0 12px}h2{font-size:1.35rem;margin-top:30px}p{margin:.65em 0}strong,a{color:var(--teal)}a{text-underline-offset:4px}small,footer,.note{font-size:.86rem;color:var(--muted)}code,pre,td,output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}code{font-size:.92em;overflow-wrap:anywhere}pre{padding:14px 16px;background:#edf1ed;font-size:.87rem;overflow:auto;line-height:1.6;border-radius:4px}button,select,input{font:inherit;color:var(--ink);border:1px solid #a9bab4;border-radius:5px;background:transparent;min-height:44px;padding:6px 12px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#ebf2ed}button[aria-pressed=true],button[type=submit]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #c47731;outline-offset:3px}nav{justify-content:flex-start;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);line-height:1.5}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:.88em;font-weight:500;color:var(--muted)}td:last-child{font-weight:bold;color:var(--teal)}td.active,th.active{background:#dfefe9}tr.dim td{color:#6c7773;text-decoration:line-through}tr.dim td.active{background:#f0eee7}section{margin:18px 0 12px;border-block:1px solid var(--line);padding:16px 0}.band{gap:10px}.result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.result output{font-weight:700;color:var(--teal)}.result.bad output{color:var(--rust)}.bad{color:var(--rust)}.strip{height:10px;display:flex;gap:1px;margin:7px 0}.strip i{background:var(--teal);min-width:0}.strip i:nth-child(even){background:#77aba0}.strip i.loss{background:#ba6b39}.strip:empty{background:#e0e5df}ol{margin:0;padding-left:1.4rem}li{margin:.55em 0}summary{padding:9px 0;color:var(--teal);font-weight:bold}form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input{width:6rem;background:white}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;overflow-wrap:anywhere}footer p{font-size:.79rem}#why{min-height:3em}.wrap{overflow:auto}nav button{font-size:.9rem}.particle{color:var(--rust);font-weight:bold}#feedback{min-height:1.75em}a:hover{color:var(--rust)}td.proc{text-align:left;white-space:normal;font-family:inherit;font-weight:400;color:var(--ink)}@media(max-width:480px){body{font-size:15px;padding-top:15px}nav button{padding:6px 9px}td,th{padding:8px 3px}header{font-size:.75rem}.result{font-size:14px}pre{font-size:12px}}@media print{body{background:white;font-size:12pt;max-width:none}nav,form{display:none}section,pre,table{break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速查 · Geant4 B1 ROOT 字段与 Pre/Post 状态</title>
+<style>
+:root {
+  --bg: #f6f5f0;
+  --panel: #ffffff;
+  --panel-sub: #efece5;
+  --panel-hover: #f3f1eb;
+  --ink: #161e24;
+  --muted: #5a666e;
+  --border: #dcd9ce;
+  --border-strong: #b8b4a7;
+  --accent: #0e7490;
+  --accent-soft: rgba(14, 116, 144, 0.11);
+  --gamma: #c2591a;
+  --gamma-soft: rgba(194, 89, 26, 0.13);
+  --pos: #be123c;
+  --pos-soft: rgba(190, 18, 60, 0.13);
+  --ok: #0f766e;
+  --ok-soft: rgba(15, 118, 110, 0.11);
+  --err: #b91c1c;
+  --err-soft: rgba(185, 28, 28, 0.10);
+  --shape-fill: #e8ece9;
+  --shape-stroke: #637571;
+  --grid-line: #e4e2da;
+  --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", Charter, Georgia, serif;
+}
+[data-theme="dark"] {
+  --bg: #0f1317;
+  --panel: #161c21;
+  --panel-sub: #1d252c;
+  --panel-hover: #212a32;
+  --ink: #e5ecf0;
+  --muted: #8ea0ac;
+  --border: #28333d;
+  --border-strong: #3e4e5c;
+  --accent: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --gamma: #f59e0b;
+  --gamma-soft: rgba(245, 158, 11, 0.16);
+  --pos: #fb7185;
+  --pos-soft: rgba(251, 113, 133, 0.16);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --err: #f87171;
+  --err-soft: rgba(248, 113, 113, 0.15);
+  --shape-fill: #1b242c;
+  --shape-stroke: #566d7d;
+  --grid-line: #222c35;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+code {
+  font-size: 0.88em;
+  background: var(--panel-sub);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--panel-sub);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Sticky utility bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 28px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--ink);
+}
+.brand-dot {
+  width: 8px; height: 8px; border-radius: 2px;
+  background: var(--accent); display: inline-block;
+}
+.brand span.sub { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.nav-links a, .btn-ghost {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 5px 9px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.nav-links a:hover, .btn-ghost:hover {
+  color: var(--ink);
+  background: var(--panel-sub);
+  text-decoration: none;
+}
+.btn-ghost {
+  border-color: var(--border);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+/* Main container */
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px clamp(14px, 3vw, 28px) 64px;
+}
+.intro {
+  max-width: 78ch;
+  margin-bottom: 20px;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(24px, 3.3vw, 34px);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+}
+h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.32rem;
+  line-height: 1.35;
+  margin: 34px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+h3 {
+  font-size: 0.94rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+p { margin: 0.55em 0; }
+.lead { color: var(--muted); font-size: 0.96rem; margin: 0; }
+.muted { color: var(--muted); font-size: 0.84rem; }
+
+/* Panels & controls */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--panel);
+}
+.panel-title {
+  font-size: 0.8rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.panel-body { padding: 14px; }
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 0.78rem;
+  font-family: var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { color: var(--ink); background: var(--panel-hover); }
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+  font-weight: 600;
+}
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--gamma);
+  outline-offset: 2px;
+}
+
+/* Event ribbon */
+.event-ribbon {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ev-pill {
+  text-align: left;
+  padding: 9px 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--sans);
+  transition: border-color 0.12s, background 0.12s;
+  min-height: 44px;
+}
+.ev-pill:hover { border-color: var(--border-strong); background: var(--panel-hover); }
+.ev-pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--panel);
+}
+.ev-pill .ev-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.ev-pill .ev-top .k {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.ev-pill .ev-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Workbench grid */
+.workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Geometry canvas */
+.svg-wrap { position: relative; width: 100%; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  align-items: center;
+  justify-content: space-between;
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lg { display: inline-flex; align-items: center; gap: 5px; }
+.lg i { display: inline-block; width: 16px; height: 2px; }
+.lg i.g { border-top: 2px dashed var(--gamma); height: 0; }
+.lg i.e { background: var(--accent); }
+.lg i.p { background: var(--pos); }
+.replay-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.replay-bar button {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 3px 8px;
+  min-height: 28px;
+  font-size: 0.76rem;
+  font-family: var(--mono);
+  cursor: pointer;
+}
+.replay-bar button:hover { background: var(--panel-hover); }
+.replay-bar span { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); min-width: 72px; text-align: center; }
+
+/* Accounting box */
+.verdict-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+}
+.verdict-main {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ok);
+}
+.verdict-main.bad { color: var(--err); }
+.verdict-truth {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.pill-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  margin-left: 6px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.pill-badge.bad { background: var(--err-soft); color: var(--err); }
+.strip {
+  height: 9px;
+  display: flex;
+  gap: 1px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--panel-sub);
+  margin: 6px 0 10px;
+}
+.strip i { min-width: 0; transition: flex 0.15s; }
+.strip i.g { background: var(--gamma); }
+.strip i.e { background: var(--accent); }
+.strip i.p { background: var(--pos); }
+#why {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--ink);
+  min-height: 4.5em;
+}
+
+/* Data tables */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+th, td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--panel-sub);
+  font-family: var(--mono);
+}
+td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+th.l, td.l { text-align: left; }
+td.prose { font-family: var(--sans); white-space: normal; text-align: left; }
+tbody tr { transition: background 0.08s; }
+tbody tr.step-row { cursor: pointer; }
+tbody tr.step-row:hover, tbody tr.step-row.hl { background: var(--accent-soft); }
+tbody tr.dim td { color: var(--muted); text-decoration: line-through; opacity: 0.62; }
+tbody tr.unseen td { opacity: 0.25; }
+td.active-col, th.active-col { background: var(--ok-soft); }
+tbody tr.dim td.active-col { background: var(--err-soft); }
+.sp-g { color: var(--gamma); font-weight: 700; }
+.sp-e { color: var(--accent); font-weight: 700; }
+.sp-p { color: var(--pos); font-weight: 700; }
+.edep-v { font-weight: 700; color: var(--ok); }
+.sub-tag { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+
+/* Vector snapshot */
+.vec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vec-scalar {
+  padding: 8px 10px;
+  background: var(--panel-sub);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: var(--mono);
+}
+.vec-scalar span { display: block; font-size: 0.72rem; color: var(--muted); }
+.vec-scalar strong { font-size: 0.94rem; color: var(--ink); }
+.vec-list {
+  display: grid;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.vec-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 10px;
+  padding: 5px 8px;
+  background: var(--panel-sub);
+  border-radius: 4px;
+  align-items: baseline;
+}
+.vec-row .vn { color: var(--accent); font-weight: 600; }
+.vec-row .vv { color: var(--ink); overflow-x: auto; white-space: nowrap; }
+
+/* 2-col stats & code inspector */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.acc-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 10px 0 6px;
+  gap: 1px;
+}
+.acc-bar span { display: block; }
+.acc-labels {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.hbar-list { display: grid; gap: 7px; }
+.hbar {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 92px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.79rem;
+}
+.hbar .lbl { font-family: var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar .track { height: 10px; background: var(--panel-sub); border-radius: 2px; overflow: hidden; }
+.hbar .fill { height: 100%; border-radius: 2px; }
+.hbar .val { font-family: var(--mono); text-align: right; color: var(--muted); }
+
+/* Code tabs */
+.code-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  background: var(--panel-sub);
+}
+.code-tabs button {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  padding: 9px 14px;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.code-tabs button:hover { color: var(--ink); }
+.code-tabs button[aria-selected="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.code-pane { padding: 14px; }
+.code-pane-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+/* Lab & Roadmap */
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.stage {
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.stage.current { border-color: var(--accent); }
+.stage .num {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.stage.current .num { color: var(--accent); }
+.stage p { font-size: 0.82rem; color: var(--muted); margin: 4px 0 0; }
+.cmd-box {
+  position: relative;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+
+/* Tooltip */
+.tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--panel);
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  max-width: 290px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  display: none;
+}
+
+/* Footer */
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+footer details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+/* Reference filter bar */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.filter-bar input {
+  flex: 1 1 220px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 960px) {
+  .workbench-grid, .two-col { grid-template-columns: 1fr; }
+  .event-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .event-ribbon, .roadmap { grid-template-columns: 1fr; }
+  .hbar { grid-template-columns: 98px minmax(0, 1fr) 76px; }
+  .vec-row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  .topbar, .seg, .replay-bar, .copy-btn, .filter-bar, .tip { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .panel { break-inside: avoid; border-color: #bbb; }
+  .workbench-grid, .two-col { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
 </style>
-<header>B1 / ROOT · Pre/Post · 架构速查<a href="../lessons/0001-step-to-event.html">返回第一课</a></header>
-<main><h1>ROOT 字段与 Pre/Post 速查</h1>
-<p>每次 Run 开始时新建 <code>b1_run&lt;ID&gt;.root</code>，内含两棵 TTree。不同进程跑的作业都会从 Run 0 编起，别把并行作业输到同一个目录互相覆盖，并表时另加 <code>job_id</code>。</p>
-<h2>PreStepPoint vs PostStepPoint：该从哪边取</h2>
-<div class="wrap"><table><thead><tr><th>物理量 / 问题</th><th style="text-align:left">取值点</th><th style="text-align:left">常见坑</th></tr></thead><tbody>
-<tr><td>当前 Step 属于哪个逻辑体</td><td class="proc"><code>PreStepPoint</code></td><td class="proc">穿出边界时 Post 已切到下一个体积，按 Post 筛会漏掉穿出步或串体积</td></tr>
-<tr><td>粒子刚进入体积（入射点/时间）</td><td class="proc"><code>PreStepPoint</code> 且 <code>pre_status == 1</code></td><td class="proc">在体积内新诞生的次级径迹第 1 步 <code>pre_status == 7 (Undef)</code>，不是 1</td></tr>
-<tr><td>粒子刚穿出体积（出射点）</td><td class="proc"><code>PostStepPoint</code> 且 <code>post_status == 1</code></td><td class="proc">穿出步的 <code>process</code> 是 <code>Transportation</code>，但沿途 <code>edep</code> 仍可能大于 0</td></tr>
-<tr><td>限制本步的物理过程名</td><td class="proc"><code>PostStepPoint-&gt;GetProcessDefinedStep()</code></td><td class="proc">只挂在 Post 上；需判空，且连续电离在穿边界时也会被 <code>Transportation</code> 覆盖</td></tr>
-<tr><td>是谁产生了这条 Track</td><td class="proc"><code>track-&gt;GetCreatorProcess()</code></td><td class="proc">初级粒子返回 <code>nullptr</code>，判空后记作 <code>primary</code></td></tr>
-<tr><td>本步材料沉积能量</td><td class="proc"><code>step-&gt;GetTotalEnergyDeposit()</code></td><td class="proc">绝对别用 <code>PreKE - PostKE</code> 替代（会重复记次级粒子并错算逃逸动能）</td></tr>
-</tbody></table></div>
-<h2>G4StepStatus 状态码（Geant4 10.6.3）</h2><pre>0  fWorldBoundary         撞到世界边界
-1  fGeomBoundary          撞到几何体积边界（进出 Shape2 的标志）
-2  fAtRestDoItProc        静止过程（如正电子湮灭、衰变）
-3  fAlongStepDoItProc     连续过程限步（如带电粒子 eIoni）
-4  fPostStepDoItProc      离散过程限步（如光子 compt、phot、conv）
-5  fUserDefinedLimit      用户设定的最大步长限制
-6  fExclusivelyForcedProc 强制过程
-7  fUndefined             刚诞生 Track 的第 1 步 PreStepPoint 状态</pre>
-<h2>events（Ntuple 0，每个 Event 一行：标量 + vector 分支）</h2><pre>0  run_id          int             Run 编号
-1  event_id        int             当前 Run 内的 Event 编号（从 0 起）
-2  n_steps         int             Shape2 内的 Step 总数，含 edep = 0 的步
-3  edep_MeV        double          Shape2 内所有 Track 的能量沉积总和（MeV）
--  step_track_id   vector&lt;int&gt;     ┐ 绑定到 B1Analysis::EventStepVectors，
--  step_parent_id  vector&lt;int&gt;     │ Event 开始时 Clear()，
--  step_pdg        vector&lt;int&gt;     │ EndOfEventAction 调用 AddNtupleRow(0)
--  step_pre_x_mm   vector&lt;double&gt;  │ 时自动落盘；零步事例写空 vector。
--  step_pre_y_mm   vector&lt;double&gt;  │ 支持 O(1) events.GetEntry(id) 读取。
--  step_pre_z_mm   vector&lt;double&gt;  │
--  step_pre_t_ns   vector&lt;double&gt;  │
--  step_edep_MeV   vector&lt;double&gt;  ┘</pre>
-<h2>steps（Ntuple 1，Shape2 内每个 Step 一行）</h2><pre> 0  run_id       int     ┐ 关联键
- 1  event_id     int     ┘
- 2  track_id     int     Event 内的 Track 编号
- 3  parent_id    int     父粒子 TrackID；初级粒子为 0
- 4  step_no      int     该 Track 从产生起累计的步号，非 Shape2 内局部序号
- 5  pdg          int     PDG 编码（γ = 22，e⁻ = 11，e⁺ = -11，geantino = 0）
- 6  pre_x_mm     double  ┐ PreStepPoint 位置（mm）
- 7  pre_y_mm     double  │
- 8  pre_z_mm     double  ┘
- 9  post_x_mm    double  ┐ PostStepPoint 位置（mm）
-10  post_y_mm    double  │
-11  post_z_mm    double  ┘
-12  pre_t_ns     double  PreStepPoint 全局时间（ns）
-13  pre_ke_MeV   double  步前动能（MeV）
-14  post_ke_MeV  double  步后动能（MeV）
-15  edep_MeV     double  本步局部能量沉积（MeV）
-16  pre_status   int     PreStepPoint 的 G4StepStatus
-17  post_status  int     PostStepPoint 的 G4StepStatus
-18  process      string  PostStepPoint 限步过程名（如 compt、eIoni、Transportation）
-19  creator      string  该 Track 的产生过程名（初级粒子记 primary）</pre>
-<p>列号全部集中在 <code>B1/include/B1Analysis.hh</code> 的 <code>EventCol</code> 和 <code>StepCol</code> 枚举里，建表时会用 <code>B1Analysis::Check</code> 校验顺序，杜绝裸数字错位。</p>
-<h2>回读核对与物理边界</h2><ol><li>每个 <code>(run_id, event_id)</code> 在 <code>events</code> 里必须且只能出现一次，没进过 Shape2 的零步事例不能丢；其 vector 长度必须严格等于 <code>n_steps</code>。</li><li>同一 Event 内，<code>(track_id, step_no)</code> 不能重复。因为只录了 Shape2 里的步，次级粒子的 <code>parent_id</code> 对应的母粒子未必出现在表里（完整家谱需要 <code>TrackingAction</code> + <code>TrackInformation</code> 透传）。</li><li><code>check.py</code> 会把 <code>events</code> 标量、<code>events</code> vector 分支和 <code>steps</code> 平铺行做三方逐元素核对；但它检查的是自洽性，抓不出两张表一起选错逻辑体或统一用错单位的 bug。</li></ol>
-<p>最后记住：Step 是蒙特卡洛输运的一步，不等同于探测器的单个 hit 或电子学读出。到了硅条或量能器，还需要经过 <code>SensitiveDetector</code> 收集和数字化（Digitization）。</p></main>
-<footer><a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/check.py">check.py</a> · <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/explore.py">explore.py</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html">Tracking 文档</a> · <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Analysis/managers.html">Analysis Manager 文档</a><details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <i class="brand-dot"></i>
+      <span>GEANT4 B1 · REFERENCE</span>
+      <span class="sub">Pre/Post · Status · ROOT Schema</span>
+    </div>
+    <nav class="nav-links" aria-label="页内导航">
+      <a href="#prepost">Pre vs Post</a>
+      <a href="#status">G4StepStatus</a>
+      <a href="#schema">字段字典</a>
+      <a href="#checks">核对要点</a>
+      <a href="../lessons/0001-step-to-event.html">← 返回第一课</a>
+      <button type="button" class="btn-ghost" id="themeBtn">暗色面板</button>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="intro">
+    <h1>ROOT 字段与 Pre/Post 速查</h1>
+    <p class="lead">每个 Run 开始时新建 <code>b1_run&lt;ID&gt;.root</code>，含 <code>events</code>（标量 + 8 个 <code>std::vector</code> 分支）和 <code>steps</code>（20 列平铺表）。不同进程启动的作业都从 Run 0 编起，别共用输出目录，并表时另加 <code>job_id</code>。</p>
+  </div>
+
+  <h2 id="prepost" style="margin-top:16px;padding-top:16px">PreStepPoint vs PostStepPoint：该从哪边取</h2>
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="l">要提取的物理量</th><th class="l">正确来源</th><th class="l">踩坑提醒</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="prose">当前 Step 属于哪个逻辑体</td><td class="l"><code>PreStepPoint</code></td><td class="prose">穿出边界时 Post 已切到下一个体积，按 Post 筛会漏掉穿出步或串体积</td></tr>
+          <tr><td class="prose">粒子刚进入体积（入射坐标/时间）</td><td class="l"><code>PreStepPoint</code> &amp; <code>pre_status == 1</code></td><td class="prose">在体积内诞生的次级径迹第 1 步 <code>pre_status == 7 (Undef)</code>，不是 1</td></tr>
+          <tr><td class="prose">粒子刚穿出体积（出射坐标）</td><td class="l"><code>PostStepPoint</code> &amp; <code>post_status == 1</code></td><td class="prose">穿出步的 <code>process</code> 报 <code>Transportation</code>，但沿途 <code>edep</code> 仍可能大于 0</td></tr>
+          <tr><td class="prose">限制本步长度的物理过程名</td><td class="l"><code>post-&gt;GetProcessDefinedStep()</code></td><td class="prose">只挂在 Post 上且需判空；带电粒子穿边界时连续电离会被 <code>Transportation</code> 覆盖</td></tr>
+          <tr><td class="prose">产生该 Track 的物理过程</td><td class="l"><code>track-&gt;GetCreatorProcess()</code></td><td class="prose">初级粒子返回 <code>nullptr</code>，判空后记作 <code>primary</code></td></tr>
+          <tr><td class="prose">本步材料局部能量沉积</td><td class="l"><code>step-&gt;GetTotalEnergyDeposit()</code></td><td class="prose">别用 <code>PreKE - PostKE</code> 替代（全样本会重复记账高估 2.09× 并错算逃逸动能）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 id="status">G4StepStatus 状态码（Geant4 10.6.3）</h2>
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>值</th><th class="l">枚举名</th><th class="l">含义与典型出现场景</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td class="l"><code>fWorldBoundary</code></td><td class="prose">到达世界体积边界，径迹终止</td></tr>
+          <tr><td>1</td><td class="l"><code>fGeomBoundary</code></td><td class="prose">几何体积边界；<code>pre_status == 1</code> 表示进入 Shape2，<code>post_status == 1</code> 表示穿出</td></tr>
+          <tr><td>2</td><td class="l"><code>fAtRestDoItProc</code></td><td class="prose">静止过程（如 Event 40 里正电子停住后的 <code>annihil</code>）</td></tr>
+          <tr><td>3</td><td class="l"><code>fAlongStepDoItProc</code></td><td class="prose">连续过程限步（带电粒子 <code>eIoni</code> / <code>msc</code>）</td></tr>
+          <tr><td>4</td><td class="l"><code>fPostStepDoItProc</code></td><td class="prose">离散过程限步（光子 <code>compt</code> / <code>conv</code> / <code>phot</code> 或 δ 电子产生）</td></tr>
+          <tr><td>5</td><td class="l"><code>fUserDefinedLimit</code></td><td class="prose">用户设置的 <code>G4UserLimits</code> 最大步长截断</td></tr>
+          <tr><td>6</td><td class="l"><code>fExclusivelyForcedProc</code></td><td class="prose">强制过程</td></tr>
+          <tr><td>7</td><td class="l"><code>fUndefined</code></td><td class="prose">新诞生次级径迹第 1 步的 <code>PreStepPoint</code> 状态</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 id="schema">可检索字段字典（events + steps）</h2>
+  <div class="filter-bar">
+    <div class="seg" role="group" aria-label="按表筛选">
+      <button type="button" data-filt="all" aria-pressed="true">全部 (32)</button>
+      <button type="button" data-filt="events" aria-pressed="false">events (12)</button>
+      <button type="button" data-filt="steps" aria-pressed="false">steps (20)</button>
+      <button type="button" data-filt="vector" aria-pressed="false">std::vector (8)</button>
+    </div>
+    <input type="search" id="colSearch" placeholder="按列名、枚举或 C++ 接口过滤，如 status / mm / proc ...">
+  </div>
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="l">表</th><th>列号</th><th class="l">分支名</th><th class="l">类型</th><th class="l">enum / 绑定</th><th class="l">说明</th></tr>
+        </thead>
+        <tbody id="schemaBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 id="checks">回读核对要点与物理边界</h2>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">check.py 三方核对逻辑</span></div>
+      <div class="panel-body">
+        <ol style="margin:0;padding-left:1.25rem;font-size:0.86rem">
+          <li style="margin-bottom:6px">每个 <code>(run_id, event_id)</code> 在 <code>events</code> 里必须且只能出现一次，没进过 Shape2 的零步事例不能丢；其 8 个 vector 长度必须严格等于 <code>n_steps</code>。</li>
+          <li style="margin-bottom:6px">同一 Event 内 <code>(track_id, step_no)</code> 不得重复，且所有数值有限非负、状态码在 <code>0..7</code>、过程名非空。</li>
+          <li>把 <code>events</code> 标量、<code>events</code> vector 分支和 <code>steps</code> 平铺行做逐元素互验；但这类检查只保自洽性，抓不出两张表一起选错逻辑体或统一用错单位的 bug。</li>
+        </ol>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">从 Step 到真实探测器</span></div>
+      <div class="panel-body" style="font-size:0.86rem">
+        <p style="margin-top:0">Geant4 里的 <strong>Step</strong> 只是蒙特卡洛输运的一步，不等同于探测器的单个 hit，更不是前端电子学读出。到了硅微条或量能器，还需要经过 <code>G4VSensitiveDetector</code> 归集、电荷漂移扩散与数字化（Digitization）。</p>
+        <p style="margin-bottom:0">另外，因为只录了 Shape2 里的步，若次级粒子在敏感区外产生，其 <code>parent_id</code> 指向的母粒子不在表中；完整家谱需靠 <code>G4UserTrackingAction</code> + <code>G4VUserTrackInformation</code> 透传祖先 ID。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div>
+        <a href="../lessons/0001-step-to-event.html">← 返回第一课</a> ·
+        <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/check.py" target="_blank" rel="noopener">check.py</a> ·
+        <a href="https://github.com/Nihilism-tag/geant4-b1/blob/main/analysis/explore.py" target="_blank" rel="noopener">explore.py</a> ·
+        <a href="https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/TrackingAndPhysics/tracking.html" target="_blank" rel="noopener">Tracking 文档</a>
+      </div>
+      <span class="mono">B1Analysis.hh · Geant4 10.6.3</span>
+    </div>
+    <details><summary>来源与许可</summary><p>This product includes software developed by Members of the Geant4 Collaboration ( http://cern.ch/geant4 ).</p><pre style="white-space:pre-wrap">Geant4 Software License
 Version 1.0, 28 June 2006
 
 Copyright (c) Copyright Holders of the Geant4 Collaboration, 1994-2006.
@@ -128,4 +845,79 @@ license is subject to the following conditions:
 8. This license  shall terminate with immediate effect and without notice if
    you  fail  to  comply with any  of  the terms of this license,  or if you
    institute litigation against any Member or Copyright Holder of the Geant4
-   Collaboration with regard to this software.</pre></details></footer></html>
+   Collaboration with regard to this software.</pre></details>
+  </footer>
+</main>
+
+<script>
+const COLS = [
+  ['events','0','run_id','Int_t','kEvRunId','Run 编号'],
+  ['events','1','event_id','Int_t','kEvEventId','当前 Run 内 Event 编号（从 0 起）'],
+  ['events','2','n_steps','Int_t','kEvNSteps','Shape2 内 Step 总数，含 edep = 0 的步'],
+  ['events','3','edep_MeV','Double_t','kEvEdepMeV','Shape2 内所有 Track 能量沉积总和（MeV）'],
+  ['events','vec','step_track_id','vector<int>','fStepBuf.track_id','该 Event 各步 TrackID（O(1) GetEntry 读取）'],
+  ['events','vec','step_parent_id','vector<int>','fStepBuf.parent_id','该 Event 各步 ParentID（初级粒子为 0）'],
+  ['events','vec','step_pdg','vector<int>','fStepBuf.pdg','该 Event 各步 PDG 编码'],
+  ['events','vec','step_pre_x_mm','vector<double>','fStepBuf.pre_x_mm','各步 PreStepPoint x 坐标（mm）'],
+  ['events','vec','step_pre_y_mm','vector<double>','fStepBuf.pre_y_mm','各步 PreStepPoint y 坐标（mm）'],
+  ['events','vec','step_pre_z_mm','vector<double>','fStepBuf.pre_z_mm','各步 PreStepPoint z 坐标（mm）'],
+  ['events','vec','step_pre_t_ns','vector<double>','fStepBuf.pre_t_ns','各步 PreStepPoint 全局时间（ns）'],
+  ['events','vec','step_edep_MeV','vector<double>','fStepBuf.edep_MeV','各步局部能量沉积（MeV）'],
+  ['steps','0','run_id','Int_t','kStRunId','Run 编号（关联键）'],
+  ['steps','1','event_id','Int_t','kStEventId','Event 编号（关联键）'],
+  ['steps','2','track_id','Int_t','kStTrackId','Event 内 Track 编号'],
+  ['steps','3','parent_id','Int_t','kStParentId','父粒子 TrackID（初级粒子为 0）'],
+  ['steps','4','step_no','Int_t','kStStepNo','该 Track 自产生起累计的步号，非 Shape2 局部序号'],
+  ['steps','5','pdg','Int_t','kStPdg','PDG 编码（γ=22, e⁻=11, e⁺=-11, geantino=0）'],
+  ['steps','6','pre_x_mm','Double_t','kStPreXmm','PreStepPoint x 坐标（mm）'],
+  ['steps','7','pre_y_mm','Double_t','kStPreYmm','PreStepPoint y 坐标（mm）'],
+  ['steps','8','pre_z_mm','Double_t','kStPreZmm','PreStepPoint z 坐标（mm）'],
+  ['steps','9','post_x_mm','Double_t','kStPostXmm','PostStepPoint x 坐标（mm）'],
+  ['steps','10','post_y_mm','Double_t','kStPostYmm','PostStepPoint y 坐标（mm）'],
+  ['steps','11','post_z_mm','Double_t','kStPostZmm','PostStepPoint z 坐标（mm）'],
+  ['steps','12','pre_t_ns','Double_t','kStPreTns','PreStepPoint 全局时间（ns）'],
+  ['steps','13','pre_ke_MeV','Double_t','kStPreKeMeV','PreStepPoint 动能（MeV）'],
+  ['steps','14','post_ke_MeV','Double_t','kStPostKeMeV','PostStepPoint 动能（MeV）'],
+  ['steps','15','edep_MeV','Double_t','kStEdepMeV','GetTotalEnergyDeposit() / MeV'],
+  ['steps','16','pre_status','Int_t','kStPreStatus','PreStepPoint G4StepStatus（0..7）'],
+  ['steps','17','post_status','Int_t','kStPostStatus','PostStepPoint G4StepStatus（0..7）'],
+  ['steps','18','process','string','kStProcess','PostStepPoint->GetProcessDefinedStep() 过程名'],
+  ['steps','19','creator','string','kStCreator','track->GetCreatorProcess() 产生过程名（初级记 primary）']
+];
+
+let filt = 'all';
+function renderSchema() {
+  const q = document.getElementById('colSearch').value.trim().toLowerCase();
+  const tbody = document.getElementById('schemaBody');
+  tbody.replaceChildren();
+  COLS.filter(c => {
+    if (filt === 'events' && c[0] !== 'events') return false;
+    if (filt === 'steps' && c[0] !== 'steps') return false;
+    if (filt === 'vector' && c[1] !== 'vec') return false;
+    if (q && !c.join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  }).forEach(([tbl, idx, name, typ, en, desc]) => {
+    const tr = tbody.insertRow();
+    tr.innerHTML = `<td class="l"><span class="${tbl==='events'?'sp-e':'sp-g'}">${tbl}</span></td><td>${idx}</td><td class="l"><code>${name}</code></td><td class="l">${typ}</td><td class="l"><code>${en}</code></td><td class="prose">${desc}</td>`;
+  });
+}
+document.querySelectorAll('[data-filt]').forEach(b => b.onclick = () => {
+  filt = b.dataset.filt;
+  document.querySelectorAll('[data-filt]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.filt === filt)));
+  renderSchema();
+});
+document.getElementById('colSearch').oninput = renderSchema;
+
+const themeBtn = document.getElementById('themeBtn');
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? '亮色纸面' : '暗色面板';
+  try { localStorage.setItem('b1_theme', t); } catch (_) {}
+}
+themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+try { if (localStorage.getItem('b1_theme') === 'dark') setTheme('dark'); } catch (_) {}
+
+renderSchema();
+</script>
+</body>
+</html>
